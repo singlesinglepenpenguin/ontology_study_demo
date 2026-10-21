@@ -51,7 +51,12 @@ p{margin:0 0 12px}
 ul,ol{padding-left:1.3em;margin:0 0 12px}
 code{font:13.5px var(--f-mono);background:var(--sunk);padding:1px 5px;border-radius:4px}
 pre{background:var(--code-bg);color:var(--code-fg);font:12.8px/1.6 var(--f-mono);padding:16px 18px;border-radius:10px;overflow-x:auto;margin:10px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere}
-pre code{background:none;padding:0;color:inherit;font:inherit}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:18px 0}
+.case h3{margin-top:0}
+.case .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin-bottom:8px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--sunk);font:600 12px/22px var(--f-mono);text-align:center;color:var(--muted)}
 pre .c{color:#7f8db5} pre .k{color:#9db4ff} pre .s{color:#f2c27a}
 .tag{display:inline-block;font:600 11.5px var(--f-mono);padding:1px 8px;border-radius:999px;vertical-align:1px;white-space:nowrap}
 .t-obj{background:var(--obj-soft);color:var(--obj)} .t-link{background:var(--link-soft);color:var(--link)}
@@ -75,11 +80,11 @@ tr:last-child td{border-bottom:none}
 .svgbox{overflow-x:auto}
 .svgbox svg{display:block;min-width:640px;width:100%;height:auto}
 .graphwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
-#nodeinfo{background:var(--sunk);border-radius:10px;padding:14px 16px;font-size:14px;min-width:0}
-#nodeinfo h5{margin:0 0 6px;font:700 16px var(--f-body)}
-#nodeinfo dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
-#nodeinfo dt{color:var(--muted);font:12px var(--f-mono);padding-top:3px}
-#nodeinfo dd{margin:0}
+#nodeinfo,#nodeinfo-eq{background:var(--sunk);border-radius:10px;padding:14px 16px;font-size:14px;min-width:0}
+#nodeinfo h5,#nodeinfo-eq h5{margin:0 0 6px;font:700 16px var(--f-body)}
+#nodeinfo dl,#nodeinfo-eq dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+#nodeinfo dt,#nodeinfo-eq dt{color:var(--muted);font:12px var(--f-mono);padding-top:3px}
+#nodeinfo dd,#nodeinfo-eq dd{margin:0}
 g.node{cursor:pointer}
 g.node:focus{outline:none}
 g.node:focus circle, g.node:hover circle{stroke-width:3}
@@ -116,7 +121,7 @@ details pre{max-height:640px;overflow:auto} .demo-output{font-size:12.5px;white-
 .stepcard p{margin:4px 0 0;font-size:14px}
 .flow span+span:before{content:'→ ';color:var(--obj);font-weight:700}.controls{display:flex;flex-wrap:wrap;gap:6px}.controls button{margin-top:10px}
 nav.toc .source-note a::before{content:none}.source-note{font-size:12px;color:var(--muted);margin-top:10px}td{overflow-wrap:anywhere}a{color:var(--obj)}
-.graphwrap{grid-template-columns:minmax(0,1fr)}#nodeinfo{min-height:160px}g.node:focus rect,g.node:hover rect,g.node.sel rect{stroke-width:3}
+.graphwrap{grid-template-columns:minmax(0,1fr)}#nodeinfo,#nodeinfo-eq{min-height:160px}g.node:focus rect,g.node:hover rect,g.node.sel rect{stroke-width:3}
 .edge-label{display:none;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}.edge-label.active{display:block}
 #og{min-width:760px}.foot li{margin-bottom:8px}.original-case summary{font-size:17px}
 @media print{nav.toc,.controls{display:none}.wrap{display:block;max-width:none}details{break-inside:avoid}body{font-size:12px}}
@@ -146,19 +151,211 @@ nav.toc a::before{content:none}nav.toc li{counter-increment:none}nav.toc .chapte
 .original-case summary h4{display:inline;font-size:17px;margin:0}.graph-origin-key{font-size:13px}.node-origin{font:9px var(--f-body);fill:var(--muted)}
 @media(max-width:900px){nav.toc .top-level-list{display:block}h3{font-size:19px}h4{font-size:16px}}
 @media print{.reasoning-figure [data-reveal]{visibility:visible!important}.chapter-outline{break-inside:avoid}.reason-controls{display:none}}
-blockquote.source{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--obj);background:var(--surface);max-width:78ch}
-blockquote.source p{margin:0 0 8px;max-width:none}blockquote.source p:last-child{margin:0}blockquote.source .tr{color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav class="toc" aria-label="目录">
   <div class="brand">本体论 × 量化</div>
-  <ol class="top-level-list"><li><a class="chapter-link" href="#what">01 本体是什么</a></li><li><a class="chapter-link" href="#graph">02 如何构建本体</a></li><li><a class="chapter-link" href="#language">03 本体语言：表达、推理与校验</a></li><li><a class="chapter-link" href="#time">04 时间语义与版本管理</a></li><li><a class="chapter-link" href="#cases">05 本体如何支持计算与追溯</a></li><li><a class="chapter-link" href="#operations">06 从本体到业务应用</a></li><li><a class="chapter-link" href="#build">07 技术实现与应用边界</a></li></ol>
+  <ol class="top-level-list" data-track-only="quant"><li><a class="chapter-link" href="#what">01 本体是什么</a></li><li><a class="chapter-link" href="#graph">02 如何构建本体</a></li><li><a class="chapter-link" href="#language">03 本体语言：表达、推理与校验</a></li><li><a class="chapter-link" href="#time">04 时间语义与版本管理</a></li><li><a class="chapter-link" href="#cases">05 本体如何支持计算与追溯</a></li><li><a class="chapter-link" href="#operations">06 从本体到业务应用</a></li><li><a class="chapter-link" href="#build">07 技术实现与应用边界</a></li></ol>
+  <ol class="top-level-list" data-track-only="equity"><li><a class="chapter-link" href="#equity-graph">A 股投资本体图谱</a></li><li><a class="chapter-link" href="#eq-events">事件作为一等对象</a></li><li><a class="chapter-link" href="#eq-cases">七个案例</a></li></ol>
   <div class="controls"><button class="themebtn" id="themeBtn" type="button">切换深/浅色</button><button class="themebtn" id="trackBtn" type="button" aria-label="切换量化版与权益版">量化版 · 切换权益版</button></div>
 </nav>
 
 <main>
+<section id="equity-graph" data-track-only="equity">
+<h2><span class="n">01</span>一张面向 A 股的投资本体图谱</h2>
+<p>点击节点可以查看它在本体中的属性、链接和典型 Action。颜色：蓝色为实体对象，琥珀色为事件对象，绿色为决策 / 执行对象。</p>
+<div class="fig">
+<div class="graphwrap">
+<div class="svgbox"><svg id="og-eq" viewBox="0 0 620 440" role="img" aria-label="投资本体图谱，可点击节点"></svg></div>
+<div id="nodeinfo-eq" aria-live="polite"></div>
+</div>
+<div class="cap">图 3　示例本体。边上的文字是 Link Type 名称。事件节点（琥珀色）同时链接到多个实体，这是它能“传导”的结构基础。</div>
+</div>
+<h2 id="eq-events"><span class="n">02</span>事件作为一等对象</h2>
+<p>多数量化库把事件存成一张宽表：<code>(ts_code, date, event_type, value)</code>。这能做单股票事件研究，但丢了三样东西：<b>事件涉及哪些实体</b>（一份并购公告至少涉及收购方、标的、对手方、财务顾问）、<b>事件之间的关系</b>（预告 → 正式年报 → 问询函是一个链条）、<b>事件被谁、在何时、以何种置信度确认</b>。本体建模把事件提升为对象：</p>
+
+<pre><code><span class="c"># Event 对象类型（实现 Interface: MarketEvent）</span>
+Event {
+  event_id         : string      <span class="c"># 主键</span>
+  event_type       : enum        <span class="c"># 业绩预告 | 回购 | 减持计划 | 解禁 | 指数调整 | 立案调查 | 大客户变动 ...</span>
+  <span class="k">valid_time</span>       : timestamp   <span class="c"># 事件在现实中生效的时间（如解禁日、调样生效日）</span>
+  <span class="k">announce_time</span>    : timestamp   <span class="c"># 第一次公开的时间（交易所披露时间戳，精确到分钟）</span>
+  <span class="k">knowledge_time</span>   : timestamp   <span class="c"># 我方系统第一次能拿到它的时间（入库时间）</span>
+  source           : string      <span class="c"># 交易所公告 | 新闻 | 研报 | LLM 抽取</span>
+  confidence       : double      <span class="c"># 人工确认=1，LLM 抽取=模型分数</span>
+  magnitude        : double      <span class="c"># 标准化强度，如 SUE、减持比例、调入概率</span>
+  sentiment_sign   : int         <span class="c"># +1 / -1 / 0</span>
+  payload          : struct      <span class="c"># 类型特有字段</span>
+}
+Links:
+  Event —about→        Company   (N:M, role ∈ {主体, 对手方, 标的, 客户, 供应商})
+  Event —follows→      Event     (前因后果链，如 预告→年报→问询函)
+  Event —triggered→    Signal    (1:N)
+  Analyst —reacted_with→ Event   (研报对事件的反应)
+Actions:
+  ConfirmEvent(event, reviewer)          <span class="c"># 人工把 LLM 抽取的事件确认为真</span>
+  PropagateShock(event, max_hops, decay) <span class="c"># 沿 supplies_to / peer_of 生成二阶事件</span>
+  GenerateSignal(event, model_version)   <span class="c"># 产出 Signal 对象</span></code></pre>
+
+<div class="fig">
+<div class="svgbox">
+<svg viewBox="0 0 900 230" role="img" aria-label="事件生命周期：抽取、确认、传导、信号、审批、成交、复盘">
+  <defs><marker id="eq-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <g font-family="var(--f-body)" font-size="13" fill="var(--fg)" text-anchor="middle">
+    <g><rect x="10" y="60" width="110" height="64" rx="10" fill="var(--sunk)" stroke="var(--line)"/><text x="65" y="88" font-weight="700">原始文本</text><text x="65" y="108" font-size="11.5" fill="var(--muted)">公告 / 新闻</text></g>
+    <g><rect x="140" y="60" width="110" height="64" rx="10" fill="var(--evt-soft)" stroke="var(--evt)"/><text x="195" y="88" font-weight="700">Event</text><text x="195" y="108" font-size="11.5" fill="var(--muted)">LLM 抽取</text></g>
+    <g><rect x="270" y="60" width="110" height="64" rx="10" fill="var(--act-soft)" stroke="var(--act)"/><text x="325" y="88" font-weight="700">Confirm</text><text x="325" y="108" font-size="11.5" fill="var(--muted)">规则 / 人工</text></g>
+    <g><rect x="400" y="60" width="110" height="64" rx="10" fill="var(--act-soft)" stroke="var(--act)"/><text x="455" y="88" font-weight="700">Propagate</text><text x="455" y="108" font-size="11.5" fill="var(--muted)">沿链接扩散</text></g>
+    <g><rect x="530" y="60" width="110" height="64" rx="10" fill="var(--obj-soft)" stroke="var(--obj)"/><text x="585" y="88" font-weight="700">Signal</text><text x="585" y="108" font-size="11.5" fill="var(--muted)">打分 / 方向</text></g>
+    <g><rect x="660" y="60" width="110" height="64" rx="10" fill="var(--act-soft)" stroke="var(--act)"/><text x="715" y="88" font-weight="700">Approve</text><text x="715" y="108" font-size="11.5" fill="var(--muted)">风控约束</text></g>
+    <g><rect x="790" y="60" width="100" height="64" rx="10" fill="var(--obj-soft)" stroke="var(--obj)"/><text x="840" y="88" font-weight="700">Order</text><text x="840" y="108" font-size="11.5" fill="var(--muted)">成交回报</text></g>
+    <line x1="120" y1="92" x2="137" y2="92" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#eq-ar2)"/>
+    <line x1="250" y1="92" x2="267" y2="92" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#eq-ar2)"/>
+    <line x1="380" y1="92" x2="397" y2="92" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#eq-ar2)"/>
+    <line x1="510" y1="92" x2="527" y2="92" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#eq-ar2)"/>
+    <line x1="640" y1="92" x2="657" y2="92" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#eq-ar2)"/>
+    <line x1="770" y1="92" x2="787" y2="92" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#eq-ar2)"/>
+    <path d="M840,126 C840,200 195,200 195,130" fill="none" stroke="var(--evt)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#eq-ar2)"/>
+    <text x="518" y="196" font-size="12" fill="var(--evt)">复盘：成交后的实际 CAR 写回 Event.realized_car，用来校准下一次的 magnitude → 收益映射</text>
+    <text x="195" y="40" font-size="12" fill="var(--muted)">触发器：新事件入集合</text>
+    <text x="715" y="40" font-size="12" fill="var(--muted)">操作带提交校验</text>
+  </g>
+</svg>
+</div>
+<div class="cap">图 4　事件在本体中的生命周期。每个绿色框都是一次 Action，因此每一步都有“谁、何时、用哪个模型版本”的审计记录。</div>
+</div>
+
+<h2 id="eq-pit"><span class="n">03</span>时间口径：事件量化最容易出错的地方</h2>
+<p>上面 Event 定义里有三个时间字段，这是本体建模对回测最直接的帮助：把“现实何时发生”和“我们何时知道”分成两条时间轴（bitemporal）。回测只能用 <code>knowledge_time ≤ 决策时刻</code> 的事件和属性版本。</p>
+<div class="tbl"><table>
+<thead><tr><th>场景</th><th>典型错误</th><th>本体里的处理</th></tr></thead>
+<tbody>
+<tr><td>盘后公告</td><td>A 股晚间 / 周末发布的公告按“公告日”当天收盘交易</td><td><code>announce_time</code> 精确到分钟；15:00 后公告的可交易时点映射到下一交易日开盘</td></tr>
+<tr><td>财报修订</td><td>用修订后的利润算当年的 SUE</td><td>属性保留版本历史，查询按 <code>knowledge_time</code> 取当时版本</td></tr>
+<tr><td>供应链关系</td><td>用 2025 年的客户名单回测 2018 年</td><td>Link 本身带 <code>valid_from / valid_to / disclosed_at</code>（年报披露前五大客户的时间）</td></tr>
+<tr><td>指数成分</td><td>用当前成分股回测历史（幸存者偏差）</td><td><code>Index —constituent→ Security</code> 带生效与剔除日期</td></tr>
+<tr><td>LLM 抽取</td><td>用今天的模型重新抽取历史公告，模型可能“记得”后续股价</td><td>记录 <code>extractor_version</code>；回测只用当时已部署版本的抽取结果，或做抽取模型的时间外验证</td></tr>
+</tbody></table></div>
+<div class="callout warn"><b class="h">注意</b>Link 也需要时间维度。很多人给对象做了时点快照，却把关系当成静态的。供应链、股东、分析师覆盖、指数成分都是会变的关系，传导类策略的前视偏差大多出在这里。</div>
+
+<h2 id="eq-cases"><span class="n">04</span>七个案例</h2>
+<p>案例按“事件 → 本体结构 → 信号 → 执行 / 风控”展开。其中的收益曲线是<b>示意数据</b>，用于说明形状和计算口径，不是回测结果；文中提到的真实事件只引用公开披露的事实。</p>
+
+<div class="case" id="eq-c1">
+<h3>案例 1　业绩预告超预期与盈余公告后漂移（PEAD）</h3>
+<div class="meta"><span class="tag t-evt">Event: 业绩预告</span><span class="tag t-obj">Company</span><span class="tag t-obj">Analyst</span><span class="tag t-act">GenerateSignal</span></div>
+<p><b>背景。</b>Ball &amp; Brown (1968)、Bernard &amp; Thomas (1989) 记录了盈余意外后股价持续漂移。A 股的强制业绩预告制度（深市、沪市对净利润大幅变动、亏损等情形的预告要求）提供了比正式财报更早的事件源。</p>
+<p><b>本体结构。</b><code>Event(业绩预告)</code> 链接到 <code>Company</code>；<code>Company</code> 通过 <code>covered_by</code> 链接到若干 <code>Analyst</code>，每位分析师有最新一致预期属性。这样计算“意外”时不只用历史同比，还能沿链接取到预告发布时点的一致预期。</p>
+<ol class="steps">
+<li>触发器监听新增的业绩预告事件，按 <code>announce_time</code> 确定可交易时点。</li>
+<li>Function 计算 <code>SUE = (预告净利润中值 − 一致预期) / 过去 8 季意外的标准差</code>；没有分析师覆盖的公司退化为季节性随机游走模型。</li>
+<li>额外利用本体关系的特征：覆盖分析师数（覆盖少的公司漂移更持久）、同一行业同期已披露预告的平均意外（行业层面的信息）。</li>
+<li>GenerateSignal 写出 <code>Signal</code>，持有期 5 / 20 / 60 日，复盘时把实际 CAR 写回事件。</li>
+</ol>
+<div class="fig" style="margin-bottom:0">
+<div class="svgbox"><svg id="carChart" viewBox="0 0 720 300" role="img" aria-label="示意：按 SUE 分组的事件后累计超额收益"></svg></div>
+<div class="cap">图 5　示意数据：按 SUE 十分组，第 10 组与第 1 组在事件日前后的累计超额收益（CAR）。事件日前的上升代表信息泄露或提前交易，这在 A 股预告前常见，也提醒你检查 <code>announce_time</code> 是否准确。</div>
+</div>
+</div>
+
+<div class="case" id="eq-c2">
+<h3>案例 2　供应链传导：大客户事件对供应商的滞后影响</h3>
+<div class="meta"><span class="tag t-evt">Event: 大客户变动</span><span class="tag t-link">supplies_to</span><span class="tag t-link">peer_of</span><span class="tag t-act">PropagateShock</span></div>
+<p><b>背景。</b>Cohen &amp; Frazzini (2008, <i>Journal of Finance</i>, “Economic Links and Predictable Returns”) 发现客户公司的收益能预测其供应商下个月的收益，原因是投资者对经济关联的注意力有限。这种跨公司传导正好需要“关系”作为一等公民的数据结构。</p>
+<p><b>真实事件参考。</b>2022 年 11 月，歌尔股份公告收到境外某大客户通知，暂停生产其一款智能声学整机产品，公司股价随后跌停。在本体里这条公告会被建模为：</p>
+<pre><code>Event(type=大客户变动, sign=-1, magnitude=预计影响营收占比)
+  —about(role=主体)→  歌尔股份
+  —about(role=客户)→  境外大客户（公告未点名时，用 Company 的“前五大客户”链接做概率映射）
+
+PropagateShock(event, max_hops=2):
+  hop1  同一客户的其他供应商   (supplies_to 反向)   → 二阶事件，sign 不确定：份额转移可能利好竞争对手
+  hop1  歌尔的上游供应商       (supplies_to 正向)   → sign=-1，权重 = 对歌尔的销售占比
+  hop2  同行业可比公司         (peer_of)           → 情绪溢出，权重衰减</code></pre>
+<p><b>要点。</b>传导的方向不总是同号：同一客户的其他供应商可能因为订单转移而受益。所以 <code>PropagateShock</code> 不直接给方向，而是生成带角色标签的二阶事件，由模型按角色学习系数。这比“同概念股一起涨跌”的做法更细。</p>
+<p><b>数据来源。</b>A 股年报披露的前五大客户 / 供应商（很多公司只给代号）、公告中的关联交易、招股书、新闻文本抽取。关系边需要带 <code>disclosed_at</code>，否则就是第 06 节说的前视偏差。</p>
+</div>
+
+<div class="case" id="eq-c3">
+<h3>案例 3　指数调样：预测调入与被动资金冲击</h3>
+<div class="meta"><span class="tag t-evt">Event: 指数调整</span><span class="tag t-obj">Index</span><span class="tag t-obj">Fund</span><span class="tag t-link">tracks</span></div>
+<p><b>背景。</b>沪深300、中证500 等在每年 6 月和 12 月定期调样，名单通常提前约两周公布，生效日为当月第二个星期五的下一交易日。被动基金需要在生效日附近买入调入股票。海外的著名例子是特斯拉：标普道琼斯指数公司 2020 年 11 月 16 日宣布其纳入 S&amp;P 500，12 月 21 日生效，宣布到生效期间股价明显抢跑，生效后又有所回落。</p>
+<p><b>本体结构。</b></p>
+<ul>
+<li><code>Index</code> —constituent→ <code>Security</code>（带生效 / 剔除日期）</li>
+<li><code>Fund</code> —tracks→ <code>Index</code>，属性含规模，可以加总得到“跟踪该指数的被动资金规模”</li>
+<li>事件分两级：<code>Event(预测调入)</code>（由我方规则复现编制方法，带调入概率）和 <code>Event(官方公告调入)</code>，两者通过 <code>follows</code> 链接</li>
+</ul>
+<p><b>信号。</b>冲击强度 ≈ 被动跟踪规模 × 预计权重 / 该股日均成交额，即“需要几天成交量才能买完”。预测阶段按概率持有，公告后到生效日之间常见价格提前反映，生效日后可能出现部分反转。</p>
+<p><b>和沪深300 增强的关系。</b>对增强组合而言，这不只是 alpha，也影响跟踪误差：成分变化会改变基准权重。本体里 <code>Portfolio</code> —benchmarked_to→ <code>Index</code>，调样事件可以自动触发一次“基准变化后的跟踪误差重估”Action。</p>
+</div>
+
+<div class="case" id="eq-c4">
+<h3>案例 4　限售解禁与股东减持：负面事件做股票池过滤</h3>
+<div class="meta"><span class="tag t-evt">Event: 解禁 / 减持计划</span><span class="tag t-obj">Shareholder</span><span class="tag t-act">ExcludeFromUniverse</span><span class="tag t-risk">风控</span></div>
+<p><b>本体结构。</b><code>Shareholder</code> —holds→ <code>Security</code>，属性含持股比例、股东类型（实控人、PE/VC、高管、战投）、成本价（来自定增或 IPO 价格）。解禁事件的 <code>valid_time</code> 在几个月前就已知，减持计划需要预先披露。</p>
+<p><b>信号设计。</b>不同类型股东的减持动机不同：PE/VC 在解禁后浮盈大时减持意愿更强；实控人减持往往信息含量更高。本体让这些区分变成简单的过滤与分组：</p>
+<pre><code>universe_exclusions = Event.where(type in [解禁, 减持计划], valid_time in [t, t+20d])
+    .searchAround(about → Security)
+    .filter(解禁市值 / 自由流通市值 &gt; 5%  OR  减持股东类型 == 实控人)
+<span class="c"># 触发器：每日 08:30 运行，结果通过 ExcludeFromUniverse 操作写入，带到期日</span></code></pre>
+<p>对指数增强来说，这类事件更适合放进约束（下限权重为 0 或降低上限），而不是变成一个打分因子，因为它主要用来规避左尾。</p>
+</div>
+
+<div class="case" id="eq-c5">
+<h3>案例 5　分析师评级调整：按历史准确度给事件加权</h3>
+<div class="meta"><span class="tag t-evt">Event: 评级 / 盈利预测上调</span><span class="tag t-obj">Analyst</span><span class="tag t-obj">Broker</span><span class="tag t-link">reacted_with</span></div>
+<p><b>想法。</b>同样是“上调目标价”，不同分析师的信息含量差别很大。本体里 <code>Analyst</code> 是对象，他的每一条预测都是一个链接到 <code>Company</code> 的事件；复盘写回的实际收益让 Analyst 拥有派生属性：</p>
+<ul>
+<li><code>hit_rate_1y</code>：过去一年评级变动后 20 日超额收益方向正确的比例</li>
+<li><code>forecast_error</code>：EPS 预测相对实际值的平均误差</li>
+<li><code>lead_ratio</code>：他的调整领先于其他分析师调整的比例（“领头羊”程度）</li>
+</ul>
+<p><b>信号。</b><code>Σ (调整方向 × 幅度 × f(analyst 历史准确度))</code>，并对同一事件后一周内出现的“跟随性调整”降权，因为它们多半只是重复已有信息。关系结构直接回答了“这次上调是独立信息还是羊群行为”。</p>
+</div>
+
+<div class="case" id="eq-c6">
+<h3>案例 6　监管风险事件：沿实控人关系传播风险标记</h3>
+<div class="meta"><span class="tag t-evt">Event: 立案调查 / 问询函 / 非标审计意见</span><span class="tag t-link">controlled_by</span><span class="tag t-risk">风险标记</span></div>
+<p><b>本体结构。</b><code>Company</code> —controlled_by→ <code>Person / Group</code>（实际控制人）；<code>Company</code> —audited_by→ <code>AuditFirm</code>。</p>
+<p><b>规则。</b></p>
+<ol class="steps">
+<li>某公司出现“立案调查”事件 → 该股立即进入禁买名单（一阶，确定性规则）。</li>
+<li>同一实控人控制的其他上市公司 → 打“关联风险”标记，降低持仓上限（二阶，关联方资金占用、担保问题常在系内同时暴露）。</li>
+<li>同一审计机构被处罚 → 该所审计的公司加一个弱风险标记（三阶，权重很低，主要用于人工复核）。</li>
+</ol>
+<p>这里本体的价值在于可解释：组合里某只股票权重被压低时，系统能沿链接展示原因链（“因为 X 集团旗下 Y 公司于某日被立案”），PM 可以通过一个 Override Action 人工放行，放行本身也留痕。</p>
+</div>
+
+<div class="case" id="eq-c7">
+<h3>案例 7　政策文本到概念股：LLM 抽取 + 本体对齐</h3>
+<div class="meta"><span class="tag t-evt">Event: 政策发布</span><span class="tag t-obj">Concept</span><span class="tag t-obj">Product</span><span class="tag t-act">LLM 抽取</span></div>
+<p><b>问题。</b>政策文件或产业新闻提到“低空经济”“固态电池”时，传统做法是查题材指数成分，而成分往往滞后、过宽，且混入蹭概念的公司。</p>
+<p><b>本体做法。</b>在 <code>Company</code> 和 <code>Concept</code> 之间加一层 <code>Product</code>（产品 / 业务线）：</p>
+<pre><code>Company —sells→ Product(营收占比, 来源=年报分部 / 互动易 / 招股书)
+Product —belongs_to→ Concept
+Event(政策发布) —mentions→ Concept / Product   <span class="c"># LLM 抽取器从政策原文抽取，带 confidence</span>
+
+exposure(company, event) = Σ_product  营收占比(product) × relevance(product, event)</code></pre>
+<p>按“真实营收暴露”排序比按概念标签筛选更能区分核心标的与蹭热点的公司。LLM 只负责把文本对齐到本体里已存在的 <code>Product / Concept</code> 节点（受控词表），不允许自由生成新实体，这样可以控制幻觉，也便于人工通过 <code>ConfirmEvent</code> 抽检。</p>
+</div>
+
+<h3>七个案例的共同模式</h3>
+<div class="tbl"><table>
+<thead><tr><th>案例</th><th>事件</th><th>关键链接</th><th>传导阶数</th><th>输出形式</th></tr></thead>
+<tbody>
+<tr><td>1 PEAD</td><td>业绩预告</td><td>covered_by</td><td>0</td><td>alpha 打分</td></tr>
+<tr><td>2 供应链</td><td>大客户变动</td><td>supplies_to、peer_of</td><td>1–2</td><td>alpha 打分（带角色）</td></tr>
+<tr><td>3 指数调样</td><td>调入 / 调出</td><td>constituent、tracks</td><td>0</td><td>alpha + 基准变化</td></tr>
+<tr><td>4 解禁减持</td><td>解禁、减持计划</td><td>holds</td><td>0</td><td>股票池约束</td></tr>
+<tr><td>5 分析师</td><td>评级调整</td><td>covers、reacted_with</td><td>0（按人加权）</td><td>alpha 打分</td></tr>
+<tr><td>6 监管风险</td><td>立案、问询</td><td>controlled_by、audited_by</td><td>1–2</td><td>风险标记 / 持仓上限</td></tr>
+<tr><td>7 政策文本</td><td>政策发布</td><td>sells、belongs_to、mentions</td><td>2</td><td>主题暴露排序</td></tr>
+</tbody></table></div>
+
+</section>
+<div data-track-only="quant">
 <header class="hero" id="cover"><div class="eyebrow">00 · Ontology · Quant Research · OWL / ClickHouse</div>
 <h1>把口径写成规则，<br>让量化研究<em>有据可查</em></h1>
 <p class="lede">以同一个动量指标的两套计算实现为例，介绍本体的概念、构建方法及其在量化研究中的作用。</p>
@@ -166,29 +363,14 @@ blockquote.source p{margin:0 0 8px;max-width:none}blockquote.source p:last-child
 </header><h2 id="what"><span class="n">01</span>本体是什么</h2>
 <div class="callout takeaway"><b class="h">核心认识</b>本体把一个领域的概念、关系与规则明确表示出来，使不同系统和研究人员能够使用同一套含义。</div>
 <nav class="chapter-outline" aria-label="01 章内目录"><b>本章内容</b><ul><li><a href="#what-s1">1.1 本体论与本体：两个领域中的定义</a></li><li><a href="#what-s2">1.2 本体解决什么问题</a></li><li><a href="#what-s3">1.3 经典定义中的四个关键词</a></li><li><a href="#what-s4">1.4 本体的组成与知识分层</a></li></ul></nav><h3 id="what-s1"><span class="heading-no">1.1</span>本体论与本体：两个领域中的定义</h3>
-<p>哲学里的本体论，用斯坦福哲学百科 <i>Logic and Ontology</i> 第 3.1 节的原句。英文是原文，中文只是逐句译文。</p>
-<blockquote class="source"><p>As a first approximation, ontology is the study of what there is. Some contest this formulation of what ontology is, so it’s only a first approximation.</p><p class="tr">译文：作为一种初步近似，本体论是对“存在什么”的研究。有人质疑这一关于本体论是什么的表述，因此它只是初步近似。</p></blockquote>
-<blockquote class="source"><p>Many classical philosophical problems are problems in ontology: the question whether or not there is a god, or the problem of the existence of universals, etc. These are all problems in ontology in the sense that they deal with whether or not a certain thing, or more broadly entity, exists.</p><p class="tr">译文：许多经典哲学问题都是本体论问题：是否有上帝，或者共相是否存在，等等。它们之所以是本体论问题，是因为它们处理某个事物——更宽泛地说，某个实体——是否存在。</p></blockquote>
-<blockquote class="source"><p>But ontology is usually also taken to encompass problems about the most general features and relations of the entities which do exist.</p><p class="tr">译文：不过，本体论通常也被认为包括：关于那些确实存在的实体的最一般特征与关系的问题。</p></blockquote>
-<blockquote class="source"><p>For example, the problem of how a universal relates to a particular that has it (assuming there are universals and particulars), or the problem of how an event like John eating a cookie relates to the particulars John and the cookie, and the relation of eating, assuming there are events, particulars and relations.</p><p class="tr">译文：例如，一个共相如何关联到具有它的那个个体（假定存在共相和个体）；或者，像约翰吃饼干这样的事件，如何关联到个体约翰、那块饼干，以及“吃”这个关系（假定存在事件、个体和关系）。</p></blockquote>
-<blockquote class="source"><p>But we have at least two parts to the overall philosophical project of ontology, on our preliminary understanding of it: first, say what there is, what exists, what the stuff of reality is made out of, secondly, say what the most general features and relations of these things are.</p><p class="tr">译文：按我们的初步理解，哲学上的本体论事业至少有两部分：第一，说出存在什么、什么存在着、实在是由什么构成的；第二，说出这些东西最一般的特征和关系。</p></blockquote>
-<p>同一节把这门学科写成四个部分。表中“原文”一列照录，没有改写。</p><div class="tbl"><table><thead><tr><th>部分</th><th>原文</th><th>译文</th></tr></thead><tbody><tr><td>O1</td><td>the study of ontological commitment, i.e. what we or others are committed to</td><td>研究本体论承诺，即我们或其他人承诺了什么</td></tr><tr><td>O2</td><td>the study of what there is</td><td>研究存在什么</td></tr><tr><td>O3</td><td>the study of the most general features of what there is, and how the things there are relate to each other in the metaphysically most general ways</td><td>研究存在之物最一般的特征，以及存在之物在形而上学上以最一般的方式如何彼此关联</td></tr><tr><td>O4</td><td>the study of meta-ontology, i.e. saying what task it is that the discipline of ontology should aim to accomplish, if any, how the questions it aims to answer should be understood, and with what methodology they can be answered</td><td>研究元本体论，即说明本体论这门学科应当完成什么任务（如果有的话）、它要回答的问题应当怎样理解，以及可以用什么方法来回答</td></tr></tbody></table></div>
-<p>计算机领域用的是另一个词义。下面两句也是原文。</p>
-<blockquote class="source"><p>Gruber (1993): An ontology is an explicit specification of a conceptualization.</p><p class="tr">译文：本体是对一个概念化的明确规范说明。</p></blockquote>
-<blockquote class="source"><p>Studer, Benjamins and Fensel (1998): An ontology is a formal, explicit specification of a shared conceptualisation.</p><p class="tr">译文：本体是对一个共享概念化所作的形式化且明确的规范说明。</p></blockquote>
+<p>同一个词，两边各有一个定义。</p><div class="tbl"><table><thead><tr><th>比较</th><th>哲学中的本体论</th><th>计算机里的本体</th></tr></thead><tbody><tr><td>定义</td><td>研究存在什么，以及存在着的东西有哪些最一般的特征、彼此以什么关系相联。</td><td>把一个领域里共同使用的概念、关系和规则，写成明确的、机器可以按同一套含义处理的说明。</td></tr><tr><td>示例</td><td>公司是持续存在的对象，一次并购是发生的一件事。要说明的是这两类东西是否存在，以及这件事怎样连到参与其中的公司。</td><td>价格指标是一类概念，RSTR 是其中一条。计算实现是另一类，RSTR_JY 实现 RSTR，并写明数据来自聚源、复权用等比。</td></tr></tbody></table></div>
 <h3 id="what-s2"><span class="heading-no">1.2</span>本体解决什么问题</h3>
 <p>后文的“本体”均指计算机领域的本体。它既可以表示类型和规则，也可以包含具体对象及其事实。同一项研究换了数据源、换了团队，结果有时就对不上。问题可能出在数值，也可能是大家使用了不同的定义。</p><div class="tbl"><table><thead><tr><th>日常研究中的问题</th><th>需要明确的内容</th><th>本体如何组织</th></tr></thead><tbody><tr><td>两张表都叫“动量因子”，数值却不同</td><td>窗口、滞后、复权、公式与数据源是否相同</td><td>把指标含义、计算实现和数据源分开记录</td></tr><tr><td>同一套动量实现，今天重算与昨天不同</td><td>输入价格是否修订；当时使用哪个数据版本</td><td>保留同一条价格的不同版本及各自可知时间</td></tr><tr><td>配置缺了复权方式，能否直接计算</td><td>类型是否明确、必需配置是否完整</td><td>通过类型推理与字段校验定位缺项</td></tr></tbody></table></div>
 <h3 id="what-s3"><span class="heading-no">1.3</span>经典定义中的四个关键词</h3>
-<p>上一节 Studer 等人的原句里有四个词：conceptualisation、explicit、formal、shared。下表按概念化、明确、形式化、共享来拆。</p><div class="tbl"><table><thead><tr><th>关键词</th><th>含义</th><th>量化例子</th></tr></thead><tbody><tr><td>概念化</td><td>围绕问题，选择需要表示的事物及其关系</td><td>因子按大类、风格因子、基础指标排开；每条指标下可以有多套计算实现。信源、消息、事件是另一组事物</td></tr><tr><td>明确</td><td>把约定写清楚，便于核对</td><td>说明动量窗口、复权方式、输入版本</td></tr><tr><td>形式化</td><td>采用机器可以按明确语义处理的表示</td><td>用类、属性和公理表达分类与约束</td></tr><tr><td>共享</td><td>让使用方使用同一套约定</td><td>统一指标编号及名称；复用行业术语</td></tr></tbody></table></div>
+<p>右边那一列可以拆成四件事：先选要表示哪些东西，再把约定写清楚，写成程序能按规则处理的形式，并且让用的人共用一套说法。</p><div class="tbl"><table><thead><tr><th>关键词</th><th>含义</th><th>量化例子</th></tr></thead><tbody><tr><td>概念化</td><td>围绕问题，选择需要表示的事物及其关系</td><td>因子按大类、风格因子、基础指标排开；每条指标下可以有多套计算实现。信源、消息、事件是另一组事物</td></tr><tr><td>明确</td><td>把约定写清楚，便于核对</td><td>说明动量窗口、复权方式、输入版本</td></tr><tr><td>形式化</td><td>采用机器可以按明确语义处理的表示</td><td>用类、属性和公理表达分类与约束</td></tr><tr><td>共享</td><td>让使用方使用同一套约定</td><td>统一指标编号及名称；复用行业术语</td></tr></tbody></table></div>
 <p>概念化选的是模型里要有哪些事物。因子这边要有风格大类、风格因子、基础指标，以及挂在指标下面的多套计算实现。消息这边要有信源、陈述和事件。窗口、复权、输入版本是把已经选中的计算实现写清楚，放在“明确”那一行。</p>
 <h3 id="what-s4"><span class="heading-no">1.4</span>本体的组成与知识分层</h3>
-<p>类是集合，下面可以有很多个体。因子这一支有哪些类、例子是谁、计算实现连到谁，以及 ClickHouse 怎样用同一批标识把它们存下来，都在这一张图里。例子只用价格指标 RSTR 和计算实现 RSTR_JY；价值线画在旁边，说明同一套结构还排着另一类指标。</p><figure class="fig reasoning-figure" id="factor-map" data-step="0"><figcaption><b>因子本体：类、例子，以及 ClickHouse 里的同一批标识</b><span class="tag t-obj">教学示意</span></figcaption><div class="svgbox"><svg class="logic-svg" viewBox="0 0 1000 820" role="img" aria-label="因子本体：类、例子，以及 ClickHouse 里的同一批标识"><defs><marker id="factor-map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs><g><rect x="8" y="8" width="984" height="292" rx="14" fill="var(--surface)" stroke="var(--line)"/>
-<text x="24" y="34" class="v-title">指标定义 · composedOf：大类包含风格因子，风格因子包含基础指标</text>
-<rect x="8" y="312" width="984" height="372" rx="14" fill="var(--surface)" stroke="var(--line)"/>
-<text x="24" y="338" class="v-title">计算实现 · 例子 RSTR_JY，连出去的是类</text>
-<rect x="8" y="696" width="984" height="108" rx="14" fill="var(--sunk)" stroke="var(--line)"/>
-<text x="24" y="722" class="v-title">ClickHouse 库 onto · 同一批标识</text></g><g class="v-node fact"><rect x="20" y="52" width="200" height="87" rx="12"/><text x="120.0" y="79" text-anchor="middle" class="v-title">风格大类</text><text x="120.0" y="103" text-anchor="middle" class="v-note">类 StyleCategory</text><text x="120.0" y="124" text-anchor="middle" class="v-note">例子 Momentum</text></g><g class="v-node fact"><rect x="300" y="52" width="200" height="87" rx="12"/><text x="400.0" y="79" text-anchor="middle" class="v-title">风格因子</text><text x="400.0" y="103" text-anchor="middle" class="v-note">类 Factor</text><text x="400.0" y="124" text-anchor="middle" class="v-note">例子 MomentumFactor</text></g><g class="v-node fact"><rect x="580" y="52" width="250" height="87" rx="12"/><text x="705.0" y="79" text-anchor="middle" class="v-title">基础指标</text><text x="705.0" y="103" text-anchor="middle" class="v-note">类 PriceDescriptor</text><text x="705.0" y="124" text-anchor="middle" class="v-note">例子 RSTR，同层 HALPHA</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M222,95 L298,95"/><text x="260.0" y="86.0" text-anchor="middle" class="v-note">包含</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M502,95 L578,95"/><text x="540.0" y="86.0" text-anchor="middle" class="v-note">包含</text></g><g class="v-node fact"><rect x="20" y="176" width="200" height="87" rx="12"/><text x="120.0" y="203" text-anchor="middle" class="v-title">风格大类</text><text x="120.0" y="227" text-anchor="middle" class="v-note">类 StyleCategory</text><text x="120.0" y="248" text-anchor="middle" class="v-note">例子 Value</text></g><g class="v-node fact"><rect x="300" y="176" width="200" height="87" rx="12"/><text x="400.0" y="203" text-anchor="middle" class="v-title">风格因子</text><text x="400.0" y="227" text-anchor="middle" class="v-note">类 Factor</text><text x="400.0" y="248" text-anchor="middle" class="v-note">例子 BookToPrice</text></g><g class="v-node fact"><rect x="580" y="176" width="250" height="87" rx="12"/><text x="705.0" y="203" text-anchor="middle" class="v-title">基础指标</text><text x="705.0" y="227" text-anchor="middle" class="v-note">类 FundamentalDescriptor</text><text x="705.0" y="248" text-anchor="middle" class="v-note">例子 BTOP</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M222,219 L298,219"/><text x="260.0" y="210.0" text-anchor="middle" class="v-note">包含</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M502,219 L578,219"/><text x="540.0" y="210.0" text-anchor="middle" class="v-note">包含</text></g><g class="v-node rule"><rect x="250" y="390" width="240" height="87" rx="12"/><text x="370.0" y="417" text-anchor="middle" class="v-title">计算实现</text><text x="370.0" y="441" text-anchor="middle" class="v-note">类 FactorImplementation</text><text x="370.0" y="462" text-anchor="middle" class="v-note">例子 RSTR_JY</text></g><g class="v-node fact"><rect x="20" y="372" width="190" height="87" rx="12"/><text x="115.0" y="399" text-anchor="middle" class="v-title">数据商</text><text x="115.0" y="423" text-anchor="middle" class="v-note">类 DataVendor</text><text x="115.0" y="444" text-anchor="middle" class="v-note">例子 JY、TS</text></g><g class="v-node fact"><rect x="20" y="490" width="190" height="87" rx="12"/><text x="115.0" y="517" text-anchor="middle" class="v-title">复权方式</text><text x="115.0" y="541" text-anchor="middle" class="v-note">类 AdjustmentMethod</text><text x="115.0" y="562" text-anchor="middle" class="v-note">例子 RatioAdj</text></g><g class="v-node fact"><rect x="640" y="372" width="210" height="87" rx="12"/><text x="745.0" y="399" text-anchor="middle" class="v-title">流水线</text><text x="745.0" y="423" text-anchor="middle" class="v-note">类 Pipeline</text><text x="745.0" y="444" text-anchor="middle" class="v-note">例子 P1，含三步</text></g><g class="v-node fact"><rect x="640" y="490" width="210" height="87" rx="12"/><text x="745.0" y="517" text-anchor="middle" class="v-title">结果表</text><text x="745.0" y="541" text-anchor="middle" class="v-note">类 FactorValueTable</text><text x="745.0" y="562" text-anchor="middle" class="v-note">例子 FactorValues</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M248,420 L214,420"/><text x="231.0" y="411.0" text-anchor="middle" class="v-note"></text></g><text x="231" y="364" text-anchor="middle" class="v-note">vendor</text><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M248,468 L214,520"/><text x="231.0" y="485.0" text-anchor="middle" class="v-note"></text></g><text x="115" y="480" text-anchor="middle" class="v-note">adjustment</text><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M492,420 L638,415"/><text x="565.0" y="408.5" text-anchor="middle" class="v-note">pipeline</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M492,468 L638,520"/><text x="565.0" y="485.0" text-anchor="middle" class="v-note">outputTable</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M370,390 L370,356 L910,356 L910,160 L705,160 L705,141"/>
-<text x="800" y="152" text-anchor="middle" class="v-note">implements</text></g><g class="v-node inferred"><rect x="20" y="588" width="460" height="87" rx="12"/><text x="250.0" y="615" text-anchor="middle" class="v-title">价格类实现</text><text x="250.0" y="639" text-anchor="middle" class="v-note">类 PriceImpl，由规则收进</text><text x="250.0" y="660" text-anchor="middle" class="v-note">RSTR_JY、RSTR_TS、RSTR_LEGACY</text></g><g class="v-node inferred"><rect x="510" y="588" width="460" height="87" rx="12"/><text x="740.0" y="615" text-anchor="middle" class="v-title">基本面类实现</text><text x="740.0" y="639" text-anchor="middle" class="v-note">类 FundamentalImpl，由规则收进</text><text x="740.0" y="660" text-anchor="middle" class="v-note">三个 BTOP_*，不进 PriceImpl</text></g><g class="v-edge inferred"><path marker-end="url(#factor-map-arrow)" d="M370,477 L250,586"/><text x="310.0" y="522.5" text-anchor="middle" class="v-note">推出</text></g><text x="24" y="756" class="v-note">onto.factor_impl 一行 = 一个计算实现：impl_id、descriptor_id、vendor_id、adjustment、function_version、pipeline_id</text><text x="24" y="780" class="v-note">onto.factor_value 用同一个 impl_id 存数值：security_id、value、stage、knowledge_time</text></svg></div><p class="cap">上半是指标怎么排，动量、价值各一条，箭头上的“包含”就是 composedOf。中间 RSTR_JY 是计算实现的一个个体：implements 指回价格指标 RSTR，并连上数据商、复权、流水线 P1 和结果表 FactorValues。绿框是规则再收成的两个集合。下半两张表用 impl_id 接上，就是这批对象在库里的行。财报版本在同一库 onto.statement_version，价格序列在 prices.csv，是计算的输入。</p></figure>
+<p>因子是一个类，RSTR 是它的成员，计算公式写在 RSTR 上。聚源和天软是数据供应者，各有自己的 API，用供数连到这个因子。日或分钟写在接口上，只写这条接口实际有的粒度。</p><figure class="fig reasoning-figure" id="factor-map" data-step="0"><figcaption><b>因子本体</b><span class="tag t-obj">教学示意</span></figcaption><div class="svgbox"><svg class="logic-svg" viewBox="0 0 1000 460" role="img" aria-label="因子本体"><defs><marker id="factor-map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs><g class="v-node fact"><rect x="390" y="16" width="220" height="66" rx="12"/><text x="500.0" y="43" text-anchor="middle" class="v-title">因子</text><text x="500.0" y="67" text-anchor="middle" class="v-note">类</text></g><g class="v-node rule"><rect x="230" y="128" width="540" height="108" rx="12"/><text x="500.0" y="155" text-anchor="middle" class="v-title">RSTR</text><text x="500.0" y="179" text-anchor="middle" class="v-note">计算公式：末价 / 起点 − 1</text><text x="500.0" y="200" text-anchor="middle" class="v-note">风格：动量因子</text><text x="500.0" y="221" text-anchor="middle" class="v-note">数据类型：价格因子</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M500,82 L500,126"/><text x="512" y="110" text-anchor="start" class="v-note">属于</text></g><g class="v-node fact"><rect x="140" y="300" width="320" height="108" rx="12"/><text x="300.0" y="327" text-anchor="middle" class="v-title">聚源</text><text x="300.0" y="351" text-anchor="middle" class="v-note">数据供应者</text><text x="300.0" y="372" text-anchor="middle" class="v-note">API：聚源接口</text><text x="300.0" y="393" text-anchor="middle" class="v-note">这条接口给出：日线</text></g><g class="v-node fact"><rect x="540" y="300" width="320" height="108" rx="12"/><text x="700.0" y="327" text-anchor="middle" class="v-title">天软</text><text x="700.0" y="351" text-anchor="middle" class="v-note">数据供应者</text><text x="700.0" y="372" text-anchor="middle" class="v-note">API：天软接口</text><text x="700.0" y="393" text-anchor="middle" class="v-note">这条接口给出：日线</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M300,236 L300,298"/><text x="312" y="272" text-anchor="start" class="v-note">供数</text></g><g class="v-edge fact"><path marker-end="url(#factor-map-arrow)" d="M700,236 L700,298"/><text x="712" y="272" text-anchor="start" class="v-note">供数</text></g></svg></div><p class="cap">RSTR 是因子的一个成员。计算公式、动量因子、价格因子写在 RSTR 上。聚源和天软各用自己的接口供数。日线或分钟线写在这条接口上：这家实际给出日线，就写日线；有分钟线，才在这一格写上。</p></figure>
 <div class="callout"><b class="h">PriceImpl 是集合，不是那一个价格实现</b><p>价格指标 PriceDescriptor 收的是指标：RSTR 和 HALPHA 都在里面。PriceImpl 收的是计算实现，条件是“它实现的指标属于价格指标”。图里现在是 3 个 RSTR_*。再加一套 HALPHA 的实现，也会进去。FundamentalImpl 收的是三个 BTOP_*。</p><p>进了 PriceImpl 的必须填一个复权方式；进了 FundamentalImpl 的必须填 usesPIT。规则写在类上。名字里的 JY 不参与归类。</p></div>
 <p>下面只放大图中间的 RSTR_JY：类型没有手写，两条规则把它放进计算实现，再放进 PriceImpl。先把图里的名字分开：</p><div class="tbl"><table><thead><tr><th>中文</th><th>英文</th><th>在本例中是什么</th></tr></thead><tbody><tr><td>计算实现</td><td>FactorImplementation</td><td>类。指一套计算规范。RSTR_JY 属于这个类，但是类型没有手写，由规则 1 推出。</td></tr><tr><td>价格指标</td><td>PriceDescriptor</td><td>类。RSTR 直接标明属于这个类。</td></tr><tr><td>价格类实现</td><td>PriceImpl</td><td>另一个类，不是“计算实现”的英文名。规则 2 把它定义为：是计算实现，并且 implements 至少一个价格指标。</td></tr><tr><td>RSTR_JY</td><td>个体的名字</td><td>具体的一套规范，不是类。事实里没有写它属于哪个类。</td></tr></tbody></table></div>
 <p>再看这些名字怎样放在规则层和事实层：</p><figure class="fig reasoning-figure" id="ontology-anatomy" data-step="0"><figcaption><b>三个类名，以及 RSTR_JY 的类型从哪两条规则推出</b><span class="tag t-obj">教学示意</span></figcaption><div class="svgbox"><svg class="logic-svg" viewBox="0 0 1000 850" role="img" aria-label="三个类名，以及 RSTR_JY 的类型从哪两条规则推出"><defs><marker id="ontology-anatomy-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs><g><rect x="10" y="12" width="980" height="408" rx="14" fill="var(--surface)" stroke="var(--line)"/>
@@ -282,7 +464,7 @@ FROM price_versions
 WHERE price_record_id = &#x27;同一条窗口末价&#x27;
   AND known_at &lt;= decision_time
 ORDER BY known_at DESC
-LIMIT 1;</code></pre></details><h3 id="build-s3"><span class="heading-no">7.3</span>验证目标与应用边界</h3><p>回看五个能力问题：可以指出两套配置的差异，解释自动分类依据，定位缺项与矛盾，复现两种复权的结果，并避免把后来修订的价格用于更早的查询时点。这些都是围绕同一个 RSTR 示例得到的结果。</p><p>语义一致和字段完整不等于数据真实；计算可复现也不等于具有投资收益。实际应用还需要核实输入质量、业务定义和操作权限。</p><div class="foot"><p>同一示例贯穿全文。模拟数据用于解释建模与计算，不构成投资建议。</p></div></main></div><script>
+LIMIT 1;</code></pre></details><h3 id="build-s3"><span class="heading-no">7.3</span>验证目标与应用边界</h3><p>回看五个能力问题：可以指出两套配置的差异，解释自动分类依据，定位缺项与矛盾，复现两种复权的结果，并避免把后来修订的价格用于更早的查询时点。这些都是围绕同一个 RSTR 示例得到的结果。</p><p>语义一致和字段完整不等于数据真实；计算可复现也不等于具有投资收益。实际应用还需要核实输入质量、业务定义和操作权限。</p><div class="foot"><p>同一示例贯穿全文。模拟数据用于解释建模与计算，不构成投资建议。</p></div></div></main></div><script>
 (function(){
   // 主题切换
   var root=document.documentElement, btn=document.getElementById('themeBtn');
@@ -333,6 +515,85 @@ LIMIT 1;</code></pre></details><h3 id="build-s3"><span class="heading-no">7.3</s
   });
   show(byId['RSTR_JY']);
 
+})();
+
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var nodes=[
+    {id:'Company',x:300,y:200,k:'obj',props:'名称、申万行业、实控人、总市值(ts)、营收分部',links:'issues→Security；supplies_to↔Company；controlled_by→Person；sells→Product',acts:'UpdateSegment、FlagRisk'},
+    {id:'Security',x:300,y:340,k:'obj',props:'ts_code、交易所、上市日、收盘价(ts)、因子值(ts)、流通市值',links:'←issues Company；←constituent Index；←holds Fund/Shareholder',acts:'ExcludeFromUniverse、SetWeightCap'},
+    {id:'Event',x:470,y:110,k:'evt',props:'event_type、valid_time、announce_time、knowledge_time、magnitude、sign、confidence',links:'about→Company(角色)；follows→Event；triggered→Signal',acts:'ConfirmEvent、PropagateShock、GenerateSignal'},
+    {id:'Analyst',x:120,y:90,k:'obj',props:'姓名、所属券商、hit_rate_1y、forecast_error、lead_ratio',links:'covers→Company；reacted_with→Event',acts:'RecomputeSkill'},
+    {id:'Index',x:110,y:330,k:'obj',props:'代码、编制规则、调样日历',links:'constituent→Security(生效/剔除日)；←tracks Fund；←benchmarked_to Portfolio',acts:'PredictRebalance'},
+    {id:'Fund',x:120,y:210,k:'obj',props:'规模、类型(被动/主动)、季报持仓',links:'tracks→Index；holds→Security',acts:'—'},
+    {id:'Signal',x:500,y:250,k:'act',props:'方向、强度、持有期、model_ver、生成时间',links:'←triggered Event；about→Security；→Order',acts:'ApproveSignal、RejectSignal（均留痕）'},
+    {id:'Portfolio',x:510,y:380,k:'act',props:'持仓权重、跟踪误差、风险暴露',links:'holds→Security；benchmarked_to→Index',acts:'Rebalance、Override'},
+    {id:'Product',x:300,y:60,k:'obj',props:'产品名、营收占比、来源',links:'←sells Company；belongs_to→Concept；←mentions Event',acts:'MapToConcept'}
+  ];
+  var edges=[
+    ['Company','Security','issues'],['Company','Company','supplies_to'],['Event','Company','about'],
+    ['Analyst','Company','covers'],['Index','Security','constituent'],['Fund','Index','tracks'],
+    ['Fund','Security','holds'],['Event','Signal','triggered'],['Signal','Security','about'],
+    ['Portfolio','Security','holds'],['Portfolio','Index','benchmark'],['Company','Product','sells'],
+    ['Event','Product','mentions'],['Signal','Portfolio','→ order']
+  ];
+  var color={obj:'var(--obj)',evt:'var(--evt)',act:'var(--act)'}, soft={obj:'var(--obj-soft)',evt:'var(--evt-soft)',act:'var(--act-soft)'};
+  var svg=document.getElementById('og-eq'), byId={};
+  if(!svg) return;
+  nodes.forEach(function(n){byId[n.id]=n;});
+  function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  edges.forEach(function(ed){
+    var a=byId[ed[0]], b=byId[ed[1]];
+    if(a===b){
+      var p=el('path',{d:'M'+(a.x-20)+','+(a.y+30)+' C'+(a.x-110)+','+(a.y+90)+' '+(a.x+110)+','+(a.y+90)+' '+(a.x+20)+','+(a.y+30),fill:'none',stroke:'var(--link)','stroke-width':1.4});
+      svg.appendChild(p);
+      var t=el('text',{x:a.x,y:a.y+92,'text-anchor':'middle','font-size':11,fill:'var(--link)','font-family':'var(--f-mono)'});t.textContent=ed[2];svg.appendChild(t);return;
+    }
+    svg.appendChild(el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'var(--line)','stroke-width':1.6}));
+    var lt=el('text',{x:(a.x+b.x)/2,y:(a.y+b.y)/2-4,'text-anchor':'middle','font-size':10.5,fill:'var(--link)','font-family':'var(--f-mono)'});
+    lt.textContent=ed[2]; svg.appendChild(lt);
+  });
+  var info=document.getElementById('nodeinfo-eq'), gs=[];
+  function show(n){
+    gs.forEach(function(g){g.classList.toggle('sel',g.dataset.id===n.id);});
+    var tag=n.k==='evt'?'t-evt':n.k==='act'?'t-act':'t-obj', kind=n.k==='evt'?'事件对象':n.k==='act'?'决策 / 执行对象':'实体对象';
+    info.innerHTML='<h5>'+n.id+' <span class="tag '+tag+'">'+kind+'</span></h5><dl><dt>属性</dt><dd>'+n.props+'</dd><dt>链接</dt><dd>'+n.links+'</dd><dt>Action</dt><dd>'+n.acts+'</dd></dl>';
+  }
+  nodes.forEach(function(n){
+    var g=el('g',{class:'node',tabindex:0,role:'button','aria-label':n.id});g.dataset.id=n.id;
+    g.appendChild(el('circle',{cx:n.x,cy:n.y,r:34,fill:soft[n.k],stroke:color[n.k],'stroke-width':2}));
+    var t=el('text',{x:n.x,y:n.y+4,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:'var(--fg)','font-family':'var(--f-body)'});t.textContent=n.id;g.appendChild(t);
+    g.addEventListener('click',function(){show(n);});
+    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show(n);}});
+    svg.appendChild(g); gs.push(g);
+  });
+  show(byId['Event']);
+  var c=document.getElementById('carChart');
+  if(c){
+    var W=720,H=300,L=56,R=20,T=20,B=40;
+    var days=[];for(var d=-5;d<=60;d++)days.push(d);
+    function path(fn){return days.map(function(d){return fn(d);});}
+    var hi=path(function(d){return d<0?0.35*(d+5)/5:0.35+1.6*(1-Math.exp(-(d+0.5)/6))+0.025*d;});
+    var lo=path(function(d){return d<0?-0.3*(d+5)/5:-0.3-1.3*(1-Math.exp(-(d+0.5)/7))-0.02*d;});
+    var ymin=-3.2,ymax=3.6;
+    function X(d){return L+(d+5)/65*(W-L-R);} function Y(v){return T+(ymax-v)/(ymax-ymin)*(H-T-B);}
+    [-3,-2,-1,0,1,2,3].forEach(function(v){
+      c.appendChild(el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':v===0?1.4:0.7}));
+      var t=el('text',{x:L-8,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)','font-family':'var(--f-mono)'});t.textContent=v+'%';c.appendChild(t);
+    });
+    [-5,0,10,20,30,40,50,60].forEach(function(d){
+      var t=el('text',{x:X(d),y:H-B+18,'text-anchor':'middle','font-size':11,fill:'var(--muted)','font-family':'var(--f-mono)'});t.textContent=d;c.appendChild(t);
+    });
+    var xl=el('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle','font-size':11.5,fill:'var(--muted)','font-family':'var(--f-body)'});xl.textContent='相对可交易日的交易日数';c.appendChild(xl);
+    c.appendChild(el('line',{x1:X(0),x2:X(0),y1:T,y2:H-B,stroke:'var(--evt)','stroke-dasharray':'4 4','stroke-width':1.2}));
+    function poly(vals,col){c.appendChild(el('polyline',{points:days.map(function(d,i){return X(d)+','+Y(vals[i]);}).join(' '),fill:'none',stroke:col,'stroke-width':2.4,'stroke-linejoin':'round'}));
+      c.appendChild(el('circle',{cx:X(60),cy:Y(vals[vals.length-1]),r:4,fill:col}));}
+    poly(hi,'var(--act)'); poly(lo,'var(--risk)');
+    function lab(x,y,s,col){var t=el('text',{x:x,y:y,'font-size':12,'font-weight':700,fill:col,'font-family':'var(--f-body)'});t.textContent=s;c.appendChild(t);}
+    lab(X(38),Y(hi[43])-12,'SUE 第 10 组','var(--act)'); lab(X(38),Y(lo[43])+22,'SUE 第 1 组','var(--risk)');
+    var evlab=el('text',{x:X(0)+6,y:T+12,'font-size':11,fill:'var(--evt)','font-family':'var(--f-body)'});evlab.textContent='事件可交易日';c.appendChild(evlab);
+    var tag=el('text',{x:W-R,y:T+12,'text-anchor':'end','font-size':11,fill:'var(--muted)','font-family':'var(--f-body)'});tag.textContent='示意数据';c.appendChild(tag);
+  }
 })();
 </script>
 
