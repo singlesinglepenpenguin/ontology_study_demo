@@ -1,0 +1,15 @@
+{
+  "snapshot_id": "M1",
+  "available_at": "2025-06-03 17:00:00",
+  "timezone": "Asia/Shanghai",
+  "frequency": "模拟日历月末",
+  "first_observation": "2019-06-30",
+  "last_observation": "2025-05-31",
+  "price_records": 17280,
+  "event_records": 1435,
+  "input_files": [
+    "data/batch/market_price.csv",
+    "data/batch/corporate_event.csv"
+  ],
+  "description": "本地教学运行重建的完整价格与事件快照，不是生产环境不可变存储服务。"
+}

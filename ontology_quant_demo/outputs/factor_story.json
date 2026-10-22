@@ -1,0 +1,974 @@
+{
+  "reasoning": "正常数据：OWL 一致。\nRSTR_JY: FactorImplementation, PriceImpl\nRSTR_TS: FactorImplementation, PriceImpl\nRSTR_JY contributesTo Momentum: True",
+  "validation": "正常数据：SHACL 通过。\n在副本中删除 RSTR_JY.adjustment：OWL 仍一致；SHACL 不通过。\n缺项：RSTR_JY / adjustment。\n在另一个副本中给 RSTR_TS 同时写入 DiffAdj 与 RatioAdj：OWL 不一致。",
+  "calculation": "RSTR_JY | 等比复权 | 动量=23.646896%\nRSTR_TS | 等差复权 | 动量=24.133531%\n差值（JY − TS）=-0.486634 个百分点",
+  "versions": "截至 2025-06-03 17:00:00：V1；RSTR_JY=23.646896%\n截至 2025-06-04 11:00:00：V2；RSTR_JY=24.772095%",
+  "research": "StockA → issuedBy ExampleCo → inIndustry Manufacturing；StockA → memberOf BroadIndex\nX研究员 → covers StockA；maintains RSTR_JY → implements RSTR\nX研究员 → covers StockA；maintains RSTR_TS → implements RSTR",
+  "actions": "ACT-1 | viewer | rejected | 当前角色无配置修订权限\nACT-2 | researcher | applied | RSTR_JY C1 → C2；RatioAdj → DiffAdj；C1 保留\nRES-3：修订前 C1 / V2 = 24.772095%\nRES-4：修订后 C2 / V2 = 25.263158%\nRES-5：回到过去 C1 / V1 = 23.646896%（与 RES-1 相同）",
+  "values": {
+    "jy": 0.23646896357284541,
+    "ts": 0.24133530526315794,
+    "ratio_start": 95.37388925577545,
+    "diff_start": 95.0,
+    "last": 117.926854,
+    "revised_last": 119,
+    "revisions": [
+      {
+        "asof": "2025-06-03 17:00:00",
+        "version": "V1",
+        "value": 0.23646896357284541
+      },
+      {
+        "asof": "2025-06-04 11:00:00",
+        "version": "V2",
+        "value": 0.24772095306781083
+      }
+    ]
+  },
+  "study": {
+    "research": [
+      {
+        "researcher": "X研究员",
+        "security": "StockA",
+        "company": "ExampleCo",
+        "industry": "Manufacturing",
+        "index": "BroadIndex",
+        "impl": "RSTR_JY"
+      },
+      {
+        "researcher": "X研究员",
+        "security": "StockA",
+        "company": "ExampleCo",
+        "industry": "Manufacturing",
+        "index": "BroadIndex",
+        "impl": "RSTR_TS"
+      }
+    ],
+    "query": "PREFIX q: <https://example.org/quant#>\nSELECT ?researcher ?security ?company ?industry ?index ?impl WHERE {\n  ?researcher q:covers ?security ; q:maintains ?impl .\n  ?security q:issuedBy ?company ; q:memberOf ?index .\n  ?company q:inIndustry ?industry .\n  ?impl q:implements q:RSTR .\n} ORDER BY ?impl",
+    "baseline": [
+      {
+        "result_id": "RES-1",
+        "run_id": "RUN-RES-1",
+        "researcher": "X研究员",
+        "security_id": "StockA",
+        "impl": "RSTR_JY",
+        "config_id": "C1",
+        "price_version": "V1",
+        "as_of": "2025-06-03 17:00:00",
+        "value": 0.23646896357284541
+      },
+      {
+        "result_id": "RES-2",
+        "run_id": "RUN-RES-2",
+        "researcher": "X研究员",
+        "security_id": "StockA",
+        "impl": "RSTR_TS",
+        "config_id": "C1",
+        "price_version": "V1",
+        "as_of": "2025-06-03 17:00:00",
+        "value": 0.24133530526315794
+      },
+      {
+        "result_id": "RES-3",
+        "run_id": "RUN-RES-3",
+        "researcher": "X研究员",
+        "security_id": "StockA",
+        "impl": "RSTR_JY",
+        "config_id": "C1",
+        "price_version": "V2",
+        "as_of": "2025-06-04 11:00:00",
+        "value": 0.24772095306781083
+      }
+    ],
+    "after": {
+      "result_id": "RES-4",
+      "run_id": "RUN-RES-4",
+      "researcher": "X研究员",
+      "security_id": "StockA",
+      "impl": "RSTR_JY",
+      "config_id": "C2",
+      "price_version": "V2",
+      "as_of": "2025-06-05 11:00:00",
+      "value": 0.2526315789473683
+    },
+    "old_again": {
+      "result_id": "RES-5",
+      "run_id": "RUN-RES-5",
+      "researcher": "X研究员",
+      "security_id": "StockA",
+      "impl": "RSTR_JY",
+      "config_id": "C1",
+      "price_version": "V1",
+      "as_of": "2025-06-03 17:00:00",
+      "value": 0.23646896357284541
+    },
+    "signal": {
+      "id": "SignalA",
+      "source": "RES-1",
+      "threshold": 0.2,
+      "status": "观察候选",
+      "portfolio": "PortfolioA",
+      "order": "OrderDraft"
+    },
+    "tables": {
+      "object": [
+        {
+          "id": "DiffAdj",
+          "type": "AdjustmentMethod",
+          "label": "DiffAdj"
+        },
+        {
+          "id": "RatioAdj",
+          "type": "AdjustmentMethod",
+          "label": "RatioAdj"
+        },
+        {
+          "id": "ExampleCo",
+          "type": "Company",
+          "label": "示例制造公司（虚构）"
+        },
+        {
+          "id": "JY",
+          "type": "DataVendor",
+          "label": "聚源（mock 配置）"
+        },
+        {
+          "id": "TS",
+          "type": "DataVendor",
+          "label": "天软（mock 配置）"
+        },
+        {
+          "id": "Dividend5",
+          "type": "DividendEvent",
+          "label": "第 6 月现金分红"
+        },
+        {
+          "id": "BroadIndex",
+          "type": "EquityIndex",
+          "label": "示例宽基指数"
+        },
+        {
+          "id": "ProductUpdate",
+          "type": "Event",
+          "label": "示例制造公司产品更新公告（模拟）"
+        },
+        {
+          "id": "MomentumFactor",
+          "type": "Factor",
+          "label": "MomentumFactor"
+        },
+        {
+          "id": "RSTR_JY",
+          "type": "FactorImplementation",
+          "label": "RSTR_JY"
+        },
+        {
+          "id": "RSTR_TS",
+          "type": "FactorImplementation",
+          "label": "RSTR_TS"
+        },
+        {
+          "id": "RES-1",
+          "type": "FactorObservation",
+          "label": "RES-1"
+        },
+        {
+          "id": "RES-2",
+          "type": "FactorObservation",
+          "label": "RES-2"
+        },
+        {
+          "id": "RES-3",
+          "type": "FactorObservation",
+          "label": "RES-3"
+        },
+        {
+          "id": "RES-4",
+          "type": "FactorObservation",
+          "label": "RES-4"
+        },
+        {
+          "id": "RES-5",
+          "type": "FactorObservation",
+          "label": "RES-5"
+        },
+        {
+          "id": "FactorValues",
+          "type": "FactorValueTable",
+          "label": "FactorValues"
+        },
+        {
+          "id": "FundA",
+          "type": "Fund",
+          "label": "示例指数基金"
+        },
+        {
+          "id": "Manufacturing",
+          "type": "Industry",
+          "label": "示例制造业"
+        },
+        {
+          "id": "OrderDraft",
+          "type": "Order",
+          "label": "OrderDraft"
+        },
+        {
+          "id": "PortfolioA",
+          "type": "Portfolio",
+          "label": "示例研究组合"
+        },
+        {
+          "id": "RSTR",
+          "type": "PriceDescriptor",
+          "label": "Relative Strength 12-month"
+        },
+        {
+          "id": "PriceV1",
+          "type": "PriceVersion",
+          "label": "PriceV1"
+        },
+        {
+          "id": "PriceV2",
+          "type": "PriceVersion",
+          "label": "PriceV2"
+        },
+        {
+          "id": "ProductA",
+          "type": "Product",
+          "label": "示例制造产品"
+        },
+        {
+          "id": "RUN-RES-1",
+          "type": "ResearchRun",
+          "label": "RUN-RES-1"
+        },
+        {
+          "id": "RUN-RES-2",
+          "type": "ResearchRun",
+          "label": "RUN-RES-2"
+        },
+        {
+          "id": "RUN-RES-3",
+          "type": "ResearchRun",
+          "label": "RUN-RES-3"
+        },
+        {
+          "id": "RUN-RES-4",
+          "type": "ResearchRun",
+          "label": "RUN-RES-4"
+        },
+        {
+          "id": "RUN-RES-5",
+          "type": "ResearchRun",
+          "label": "RUN-RES-5"
+        },
+        {
+          "id": "X研究员",
+          "type": "Researcher",
+          "label": "X研究员（模拟）"
+        },
+        {
+          "id": "StockA",
+          "type": "Security",
+          "label": "示例 A 股 SEC-A"
+        },
+        {
+          "id": "SignalA",
+          "type": "Signal",
+          "label": "SignalA"
+        },
+        {
+          "id": "Momentum",
+          "type": "StyleCategory",
+          "label": "Momentum"
+        }
+      ],
+      "link": [
+        {
+          "subject": "Dividend5",
+          "predicate": "about",
+          "object": "ExampleCo"
+        },
+        {
+          "subject": "Dividend5",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "ExampleCo",
+          "predicate": "inIndustry",
+          "object": "Manufacturing"
+        },
+        {
+          "subject": "ExampleCo",
+          "predicate": "sells",
+          "object": "ProductA"
+        },
+        {
+          "subject": "FundA",
+          "predicate": "holds",
+          "object": "StockA"
+        },
+        {
+          "subject": "FundA",
+          "predicate": "tracks",
+          "object": "BroadIndex"
+        },
+        {
+          "subject": "Momentum",
+          "predicate": "composedOf",
+          "object": "MomentumFactor"
+        },
+        {
+          "subject": "MomentumFactor",
+          "predicate": "composedOf",
+          "object": "RSTR"
+        },
+        {
+          "subject": "OrderDraft",
+          "predicate": "basedOn",
+          "object": "SignalA"
+        },
+        {
+          "subject": "OrderDraft",
+          "predicate": "forPortfolio",
+          "object": "PortfolioA"
+        },
+        {
+          "subject": "OrderDraft",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "PortfolioA",
+          "predicate": "benchmarkedTo",
+          "object": "BroadIndex"
+        },
+        {
+          "subject": "PortfolioA",
+          "predicate": "holds",
+          "object": "StockA"
+        },
+        {
+          "subject": "PriceV1",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "PriceV2",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "ProductUpdate",
+          "predicate": "about",
+          "object": "ExampleCo"
+        },
+        {
+          "subject": "ProductUpdate",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "ProductUpdate",
+          "predicate": "mentions",
+          "object": "ProductA"
+        },
+        {
+          "subject": "RES-1",
+          "predicate": "calculatedBy",
+          "object": "RSTR_JY"
+        },
+        {
+          "subject": "RES-1",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "RES-1",
+          "predicate": "generatedBy",
+          "object": "RUN-RES-1"
+        },
+        {
+          "subject": "RES-1",
+          "predicate": "usedPriceVersion",
+          "object": "PriceV1"
+        },
+        {
+          "subject": "RES-2",
+          "predicate": "calculatedBy",
+          "object": "RSTR_TS"
+        },
+        {
+          "subject": "RES-2",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "RES-2",
+          "predicate": "generatedBy",
+          "object": "RUN-RES-2"
+        },
+        {
+          "subject": "RES-2",
+          "predicate": "usedPriceVersion",
+          "object": "PriceV1"
+        },
+        {
+          "subject": "RES-3",
+          "predicate": "calculatedBy",
+          "object": "RSTR_JY"
+        },
+        {
+          "subject": "RES-3",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "RES-3",
+          "predicate": "generatedBy",
+          "object": "RUN-RES-3"
+        },
+        {
+          "subject": "RES-3",
+          "predicate": "usedPriceVersion",
+          "object": "PriceV2"
+        },
+        {
+          "subject": "RES-4",
+          "predicate": "calculatedBy",
+          "object": "RSTR_JY"
+        },
+        {
+          "subject": "RES-4",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "RES-4",
+          "predicate": "generatedBy",
+          "object": "RUN-RES-4"
+        },
+        {
+          "subject": "RES-4",
+          "predicate": "usedPriceVersion",
+          "object": "PriceV2"
+        },
+        {
+          "subject": "RES-5",
+          "predicate": "calculatedBy",
+          "object": "RSTR_JY"
+        },
+        {
+          "subject": "RES-5",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "RES-5",
+          "predicate": "generatedBy",
+          "object": "RUN-RES-5"
+        },
+        {
+          "subject": "RES-5",
+          "predicate": "usedPriceVersion",
+          "object": "PriceV1"
+        },
+        {
+          "subject": "RSTR_JY",
+          "predicate": "adjustment",
+          "object": "DiffAdj"
+        },
+        {
+          "subject": "RSTR_JY",
+          "predicate": "implements",
+          "object": "RSTR"
+        },
+        {
+          "subject": "RSTR_JY",
+          "predicate": "outputTable",
+          "object": "FactorValues"
+        },
+        {
+          "subject": "RSTR_JY",
+          "predicate": "vendor",
+          "object": "JY"
+        },
+        {
+          "subject": "RSTR_TS",
+          "predicate": "adjustment",
+          "object": "DiffAdj"
+        },
+        {
+          "subject": "RSTR_TS",
+          "predicate": "implements",
+          "object": "RSTR"
+        },
+        {
+          "subject": "RSTR_TS",
+          "predicate": "outputTable",
+          "object": "FactorValues"
+        },
+        {
+          "subject": "RSTR_TS",
+          "predicate": "vendor",
+          "object": "TS"
+        },
+        {
+          "subject": "RUN-RES-1",
+          "predicate": "requestedBy",
+          "object": "X研究员"
+        },
+        {
+          "subject": "RUN-RES-2",
+          "predicate": "requestedBy",
+          "object": "X研究员"
+        },
+        {
+          "subject": "RUN-RES-3",
+          "predicate": "requestedBy",
+          "object": "X研究员"
+        },
+        {
+          "subject": "RUN-RES-4",
+          "predicate": "requestedBy",
+          "object": "X研究员"
+        },
+        {
+          "subject": "RUN-RES-5",
+          "predicate": "requestedBy",
+          "object": "X研究员"
+        },
+        {
+          "subject": "SignalA",
+          "predicate": "derivedFrom",
+          "object": "RES-1"
+        },
+        {
+          "subject": "SignalA",
+          "predicate": "forSecurity",
+          "object": "StockA"
+        },
+        {
+          "subject": "SignalA",
+          "predicate": "proposedFor",
+          "object": "PortfolioA"
+        },
+        {
+          "subject": "StockA",
+          "predicate": "issuedBy",
+          "object": "ExampleCo"
+        },
+        {
+          "subject": "StockA",
+          "predicate": "memberOf",
+          "object": "BroadIndex"
+        },
+        {
+          "subject": "X研究员",
+          "predicate": "covers",
+          "object": "StockA"
+        },
+        {
+          "subject": "X研究员",
+          "predicate": "maintains",
+          "object": "RSTR_JY"
+        },
+        {
+          "subject": "X研究员",
+          "predicate": "maintains",
+          "object": "RSTR_TS"
+        }
+      ],
+      "price_version": [
+        {
+          "security_id": "StockA",
+          "version": "V1",
+          "known_at": "2025-06-03 16:00:00",
+          "last_price": 117.926854
+        },
+        {
+          "security_id": "StockA",
+          "version": "V2",
+          "known_at": "2025-06-04 10:00:00",
+          "last_price": 119
+        }
+      ],
+      "config_version": [
+        {
+          "impl": "RSTR_JY",
+          "config_id": "C1",
+          "vendor": "JY",
+          "adjustment": "RatioAdj",
+          "function_version": "simple_momentum_v1",
+          "known_at": "2025-06-03 15:00:00"
+        },
+        {
+          "impl": "RSTR_JY",
+          "config_id": "C2",
+          "vendor": "JY",
+          "adjustment": "DiffAdj",
+          "function_version": "simple_momentum_v1",
+          "known_at": "2025-06-05 10:00:00"
+        },
+        {
+          "impl": "RSTR_TS",
+          "config_id": "C1",
+          "vendor": "TS",
+          "adjustment": "DiffAdj",
+          "function_version": "simple_momentum_v1",
+          "known_at": "2025-06-03 15:00:00"
+        }
+      ],
+      "factor_result": [
+        {
+          "result_id": "RES-1",
+          "run_id": "RUN-RES-1",
+          "researcher": "X研究员",
+          "security_id": "StockA",
+          "impl": "RSTR_JY",
+          "config_id": "C1",
+          "price_version": "V1",
+          "as_of": "2025-06-03 17:00:00",
+          "value": 0.23646896357284541
+        },
+        {
+          "result_id": "RES-2",
+          "run_id": "RUN-RES-2",
+          "researcher": "X研究员",
+          "security_id": "StockA",
+          "impl": "RSTR_TS",
+          "config_id": "C1",
+          "price_version": "V1",
+          "as_of": "2025-06-03 17:00:00",
+          "value": 0.24133530526315794
+        },
+        {
+          "result_id": "RES-3",
+          "run_id": "RUN-RES-3",
+          "researcher": "X研究员",
+          "security_id": "StockA",
+          "impl": "RSTR_JY",
+          "config_id": "C1",
+          "price_version": "V2",
+          "as_of": "2025-06-04 11:00:00",
+          "value": 0.24772095306781083
+        },
+        {
+          "result_id": "RES-4",
+          "run_id": "RUN-RES-4",
+          "researcher": "X研究员",
+          "security_id": "StockA",
+          "impl": "RSTR_JY",
+          "config_id": "C2",
+          "price_version": "V2",
+          "as_of": "2025-06-05 11:00:00",
+          "value": 0.2526315789473683
+        },
+        {
+          "result_id": "RES-5",
+          "run_id": "RUN-RES-5",
+          "researcher": "X研究员",
+          "security_id": "StockA",
+          "impl": "RSTR_JY",
+          "config_id": "C1",
+          "price_version": "V1",
+          "as_of": "2025-06-03 17:00:00",
+          "value": 0.23646896357284541
+        }
+      ],
+      "action_log": [
+        {
+          "action_id": "ACT-1",
+          "actor": "X研究员",
+          "role": "viewer",
+          "action": "ReviseImplementation",
+          "status": "rejected",
+          "details": "当前角色无配置修订权限",
+          "at": "2025-06-05 10:00:00"
+        },
+        {
+          "action_id": "ACT-2",
+          "actor": "X研究员",
+          "role": "researcher",
+          "action": "ReviseImplementation",
+          "status": "applied",
+          "details": "RSTR_JY C1 → C2；RatioAdj → DiffAdj；C1 保留",
+          "at": "2025-06-05 10:00:00"
+        }
+      ]
+    }
+  },
+  "batch": {
+    "request": {
+      "factor": "RSTR",
+      "pool": "ResearchPool",
+      "start": "2020-06-30",
+      "end": "2025-05-31",
+      "implementations": [
+        "RSTR_JY",
+        "RSTR_TS"
+      ],
+      "configurations": [
+        {
+          "impl": "RSTR_JY",
+          "config_id": "C1",
+          "adjustment": "RatioAdj",
+          "function_version": "simple_momentum_v1",
+          "window_intervals": 12
+        },
+        {
+          "impl": "RSTR_TS",
+          "config_id": "C1",
+          "adjustment": "DiffAdj",
+          "function_version": "simple_momentum_v1",
+          "window_intervals": 12
+        }
+      ],
+      "input_snapshot_id": "M1",
+      "as_of": "2025-06-03 17:00:00",
+      "timezone": "Asia/Shanghai"
+    },
+    "counts": {
+      "universe_member": 240,
+      "market_price": 17280,
+      "corporate_event": 1435,
+      "implementation_config": 2,
+      "factor_value": 28800,
+      "research_run": 1
+    },
+    "configs": [
+      {
+        "impl": "RSTR_JY",
+        "config_id": "C1",
+        "adjustment": "RatioAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      },
+      {
+        "impl": "RSTR_TS",
+        "config_id": "C1",
+        "adjustment": "DiffAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      }
+    ],
+    "tables": {
+      "ResearchPool": "batch_study.universe_member",
+      "MonthlyPrices": "batch_study.market_price",
+      "CorporateEvents": "batch_study.corporate_event",
+      "BatchFactorValues": "batch_study.factor_value"
+    },
+    "summary": [
+      {
+        "impl": "RSTR_JY",
+        "observations": 14400,
+        "securities": 240,
+        "months": 60,
+        "mean_value": 0.06943782201671854,
+        "min_value": -0.01919354484216429,
+        "max_value": 0.23646896357284541
+      },
+      {
+        "impl": "RSTR_TS",
+        "observations": 14400,
+        "securities": 240,
+        "months": 60,
+        "mean_value": 0.06981425254085126,
+        "min_value": -0.0190533967571217,
+        "max_value": 0.24133530526315794
+      }
+    ],
+    "comparison": {
+      "compared_pairs": 14400,
+      "mean_absolute_difference_pp": 0.03875055346069305,
+      "max_absolute_difference_pp": 0.7005511710636014
+    },
+    "top_differences": [
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-11-30",
+        "ratio_value": 0.16034132845084814,
+        "diff_value": 0.16734684016148416,
+        "difference_pp": -0.7005511710636014
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-12-31",
+        "ratio_value": 0.19386447148811525,
+        "diff_value": 0.200596349807024,
+        "difference_pp": -0.6731878318908757
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-01-31",
+        "ratio_value": 0.21436134632083848,
+        "diff_value": 0.22075557006043178,
+        "difference_pp": -0.6394223739593308
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-02-28",
+        "ratio_value": 0.21565771907339504,
+        "diff_value": 0.2216384339204016,
+        "difference_pp": -0.5980714847006574
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-03-31",
+        "ratio_value": 0.20942325799286632,
+        "diff_value": 0.21498897094613567,
+        "difference_pp": -0.5565712953269353
+      }
+    ],
+    "evidence": {
+      "tool": "inspect_stock_window",
+      "security_id": "StockA",
+      "observation_date": "2025-05-31",
+      "snapshot_id": "M1",
+      "prices": [
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-05-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 100,
+          "known_at": "2024-06-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-06-30",
+          "input_snapshot_id": "M1",
+          "raw_close": 103.682942,
+          "known_at": "2024-07-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-07-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 105.818595,
+          "known_at": "2024-08-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-08-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 106.28224,
+          "known_at": "2024-09-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-09-30",
+          "input_snapshot_id": "M1",
+          "raw_close": 106.486395,
+          "known_at": "2024-10-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-10-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 108.082151,
+          "known_at": "2024-11-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-11-30",
+          "input_snapshot_id": "M1",
+          "raw_close": 106.441169,
+          "known_at": "2024-12-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2024-12-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 110.313973,
+          "known_at": "2025-01-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2025-01-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 112.978716,
+          "known_at": "2025-02-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2025-02-28",
+          "input_snapshot_id": "M1",
+          "raw_close": 113.824237,
+          "known_at": "2025-03-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2025-03-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 113.911958,
+          "known_at": "2025-04-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2025-04-30",
+          "input_snapshot_id": "M1",
+          "raw_close": 115.00002,
+          "known_at": "2025-05-01 09:00:00"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2025-05-31",
+          "input_snapshot_id": "M1",
+          "raw_close": 117.926854,
+          "known_at": "2025-06-01 09:00:00"
+        }
+      ],
+      "events": [
+        {
+          "event_id": "DIV-StockA-2024-11-30",
+          "security_id": "StockA",
+          "event_type": "cash_dividend",
+          "effective_date": "2024-11-30",
+          "amount_per_share": 5,
+          "input_snapshot_id": "M1",
+          "known_at": "2024-11-28 12:00:00"
+        }
+      ],
+      "values": [
+        {
+          "security_id": "StockA",
+          "observation_date": "2025-05-31",
+          "impl": "RSTR_JY",
+          "config_id": "C1",
+          "input_snapshot_id": "M1",
+          "value": 0.23646896357284541,
+          "run_id": "BATCH-001"
+        },
+        {
+          "security_id": "StockA",
+          "observation_date": "2025-05-31",
+          "impl": "RSTR_TS",
+          "config_id": "C1",
+          "input_snapshot_id": "M1",
+          "value": 0.24133530526315794,
+          "run_id": "BATCH-001"
+        }
+      ],
+      "configs": [
+        {
+          "impl": "RSTR_JY",
+          "config_id": "C1",
+          "adjustment": "RatioAdj",
+          "function_version": "simple_momentum_v1",
+          "window_intervals": 12
+        },
+        {
+          "impl": "RSTR_TS",
+          "config_id": "C1",
+          "adjustment": "DiffAdj",
+          "function_version": "simple_momentum_v1",
+          "window_intervals": 12
+        }
+      ],
+      "explanation": "分红记录说明需要复权；复权配置解释两套数值的差异，不构成事件对市场价格的因果判断。"
+    },
+    "response_bytes": 1956,
+    "semantics": "按运行时可知的 M1 快照重算历史月份，不宣称逐月重放当时信息集的历史回测。"
+  }
+}

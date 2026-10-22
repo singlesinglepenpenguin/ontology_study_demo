@@ -1,0 +1,31 @@
+@prefix q: <https://example.org/quant#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+# 除 CNE6 术语层次外，供应商配置、流水线、表名均为教学 mock。
+q:Value a q:StyleCategory ; q:composedOf q:BookToPrice .
+q:BookToPrice a q:Factor ; q:composedOf q:BTOP .
+q:Momentum a q:StyleCategory ; q:composedOf q:MomentumFactor .
+q:MomentumFactor a q:Factor ; q:composedOf q:RSTR, q:HALPHA .
+q:BTOP a q:FundamentalDescriptor ; rdfs:label "Book-to-Price（本例标识 BTOP）" .
+q:RSTR a q:PriceDescriptor ; rdfs:label "Relative Strength 12-month" .
+q:HALPHA a q:PriceDescriptor ; rdfs:label "Historical Alpha" .
+q:JY a q:DataVendor ; rdfs:label "聚源（mock 配置）" .
+q:TS a q:DataVendor ; rdfs:label "天软（mock 配置）" .
+q:RatioAdj a q:AdjustmentMethod .
+q:DiffAdj a q:AdjustmentMethod .
+q:NoAdj a q:AdjustmentMethod .
+[] a owl:AllDifferent ; owl:distinctMembers (q:RatioAdj q:DiffAdj q:NoAdj) .
+[] a owl:AllDifferent ; owl:distinctMembers (q:JY q:TS) .
+# 不手工标 PriceImpl / FundamentalImpl / PITImpl，交给推理机。
+q:RSTR_JY q:implements q:RSTR ; q:vendor q:JY ; q:adjustment q:RatioAdj ; q:pipeline q:P1 ; q:functionVersion "simple_momentum_v1" ; q:outputTable q:FactorValues .
+q:RSTR_TS q:implements q:RSTR ; q:vendor q:TS ; q:adjustment q:DiffAdj ; q:pipeline q:P1 ; q:functionVersion "simple_momentum_v1" ; q:outputTable q:FactorValues .
+q:RSTR_LEGACY q:implements q:RSTR ; q:vendor q:TS .
+q:BTOP_JY_PIT q:implements q:BTOP ; q:vendor q:JY ; q:usesPIT true .
+q:BTOP_TS_LATEST q:implements q:BTOP ; q:vendor q:TS ; q:usesPIT false .
+q:BTOP_TEAM_X q:implements q:BTOP ; q:vendor q:JY .
+q:P1 a q:Pipeline ; q:hasStep q:Winsorize, q:Standardize, q:Neutralize .
+q:Winsorize a q:ProcessingStep ; q:position 1 ; q:nextStep q:Standardize ; q:functionVersion "clip_3mad_v1" .
+q:Standardize a q:ProcessingStep ; q:position 2 ; q:nextStep q:Neutralize ; q:functionVersion "zscore_ddof0_v1" .
+q:Neutralize a q:ProcessingStep ; q:position 3 ; q:functionVersion "ols_industry_logcap_v1" .
+q:FactorValues a q:FactorValueTable ; q:tableName "onto.factor_value" ; q:knowledgeTime "2025-06-03T16:00:00+08:00"^^xsd:dateTime .

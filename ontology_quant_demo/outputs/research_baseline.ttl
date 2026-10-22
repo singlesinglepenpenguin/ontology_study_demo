@@ -1,0 +1,680 @@
+@prefix analytics: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/> .
+@prefix cae: <https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/> .
+@prefix corp: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/> .
+@prefix docs: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
+@prefix occ: <https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pub: <https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/Publishers/> .
+@prefix q: <https://example.org/quant#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+q:Dividend5 a q:DividendEvent ;
+    rdfs:label "第 6 月现金分红" ;
+    q:about q:ExampleCo ;
+    q:forSecurity q:StockA ;
+    q:value 5.0 .
+
+q:FundA a q:Fund ;
+    rdfs:label "示例指数基金" ;
+    q:holds q:StockA ;
+    q:tracks q:BroadIndex .
+
+q:Momentum a q:StyleCategory ;
+    q:composedOf q:MomentumFactor .
+
+q:NonPITImpl a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( q:FundamentalImpl [ a owl:Restriction ;
+                        owl:hasValue false ;
+                        owl:onProperty q:usesPIT ] ) ] .
+
+q:PITImpl a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( q:FundamentalImpl [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty q:usesPIT ] ) ] .
+
+q:Pipeline a owl:Class ;
+    rdfs:subClassOf analytics:Formula .
+
+q:PortfolioA a q:Portfolio ;
+    rdfs:label "示例研究组合" ;
+    q:benchmarkedTo q:BroadIndex ;
+    q:holds q:StockA .
+
+q:PriceImpl a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:cardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty q:adjustment ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( q:FactorImplementation [ a owl:Restriction ;
+                        owl:onProperty q:implements ;
+                        owl:someValuesFrom q:PriceDescriptor ] ) ] .
+
+q:PriceV1 a q:PriceVersion ;
+    q:forSecurity q:StockA ;
+    q:knowledgeTime "2025-06-03T16:00:00+08:00"^^xsd:dateTime ;
+    q:lastPrice 117.926854 .
+
+q:PriceV2 a q:PriceVersion ;
+    q:forSecurity q:StockA ;
+    q:knowledgeTime "2025-06-04T10:00:00+08:00"^^xsd:dateTime ;
+    q:lastPrice 119.0 .
+
+q:ProcessingStep a owl:Class ;
+    rdfs:subClassOf analytics:Formula .
+
+q:ProductUpdate a q:Event ;
+    rdfs:label "示例制造公司产品更新公告（模拟）" ;
+    q:about q:ExampleCo ;
+    q:forSecurity q:StockA ;
+    q:mentions q:ProductA .
+
+q:ResearchTool a owl:Class .
+
+q:RestatementEvent a owl:Class ;
+    rdfs:subClassOf q:Event,
+        cae:CorporateAction .
+
+q:X研究员 a q:Researcher ;
+    rdfs:label "X研究员（模拟）" ;
+    q:covers q:StockA ;
+    q:maintains q:RSTR_JY,
+        q:RSTR_TS .
+
+q:about a owl:ObjectProperty .
+
+q:analyst a owl:DatatypeProperty .
+
+q:announceTime a owl:DatatypeProperty ;
+    rdfs:range xsd:dateTime .
+
+q:asOf a owl:DatatypeProperty ;
+    rdfs:range xsd:dateTime .
+
+q:asserts a owl:ObjectProperty ;
+    rdfs:domain q:Document ;
+    rdfs:range q:Claim .
+
+q:basedOn a owl:ObjectProperty ;
+    rdfs:domain q:Order ;
+    rdfs:range q:Signal .
+
+q:benchmarkedTo a owl:ObjectProperty ;
+    rdfs:domain q:Portfolio ;
+    rdfs:range q:EquityIndex .
+
+q:broker a owl:ObjectProperty .
+
+q:calculatedBy a owl:ObjectProperty ;
+    rdfs:domain q:FactorObservation ;
+    rdfs:range q:FactorImplementation .
+
+q:calculationTool a owl:ObjectProperty ;
+    rdfs:range q:CalculationTool .
+
+q:changes a owl:ObjectProperty .
+
+q:company a owl:ObjectProperty .
+
+q:configId a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:configurationOf a owl:ObjectProperty ;
+    rdfs:range q:FactorImplementation .
+
+q:configuredAdjustment a owl:ObjectProperty ;
+    rdfs:domain q:ImplementationConfiguration ;
+    rdfs:range q:AdjustmentMethod .
+
+q:contributesTo a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( q:implements q:partOf ) .
+
+q:covers a owl:ObjectProperty ;
+    rdfs:domain q:Researcher ;
+    rdfs:range q:Security .
+
+q:dateField a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:derivedFrom a owl:ObjectProperty ;
+    rdfs:domain q:Signal ;
+    rdfs:range q:FactorObservation .
+
+q:description a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:direction a owl:DatatypeProperty .
+
+q:docType a owl:DatatypeProperty .
+
+q:entrypoint a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:forPortfolio a owl:ObjectProperty ;
+    rdfs:domain q:Order ;
+    rdfs:range q:Portfolio .
+
+q:forSecurity a owl:ObjectProperty ;
+    rdfs:range q:Security .
+
+q:frequency a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:functionVersion a owl:DatatypeProperty .
+
+q:generatedBy a owl:ObjectProperty ;
+    rdfs:domain q:FactorObservation ;
+    rdfs:range q:ResearchRun .
+
+q:hasStep a owl:ObjectProperty .
+
+q:hasVersion a owl:ObjectProperty ;
+    rdfs:domain q:FinancialStatement ;
+    rdfs:range q:StatementVersion .
+
+q:holds a owl:ObjectProperty ;
+    rdfs:range q:Security .
+
+q:inIndustry a owl:ObjectProperty ;
+    rdfs:domain q:Company ;
+    rdfs:range q:Industry .
+
+q:inputSnapshotId a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:issuedBy a owl:ObjectProperty ;
+    rdfs:domain q:Security ;
+    rdfs:range q:Company .
+
+q:knowledgeTime a owl:DatatypeProperty ;
+    rdfs:range xsd:dateTime .
+
+q:lastPrice a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+q:lookbackIntervals a owl:DatatypeProperty ;
+    rdfs:range xsd:integer .
+
+q:maintains a owl:ObjectProperty ;
+    rdfs:domain q:Researcher ;
+    rdfs:range q:FactorImplementation .
+
+q:memberCount a owl:DatatypeProperty ;
+    rdfs:range xsd:integer .
+
+q:memberOf a owl:ObjectProperty ;
+    rdfs:domain q:Security ;
+    rdfs:range q:EquityIndex .
+
+q:mentions a owl:ObjectProperty ;
+    rdfs:domain q:Event ;
+    rdfs:range q:Product .
+
+q:metric a owl:DatatypeProperty .
+
+q:nextStep a owl:ObjectProperty .
+
+q:ontology a owl:Ontology ;
+    rdfs:comment "教学扩展；FIBO 仅摘取部分词汇，无远程 imports。" .
+
+q:originalText a owl:DatatypeProperty .
+
+q:outputTable a owl:ObjectProperty .
+
+q:period a owl:DatatypeProperty .
+
+q:pipeline a owl:ObjectProperty .
+
+q:position a owl:DatatypeProperty .
+
+q:producesDataset a owl:ObjectProperty ;
+    rdfs:range q:Dataset .
+
+q:proposedFor a owl:ObjectProperty ;
+    rdfs:domain q:Signal ;
+    rdfs:range q:Portfolio .
+
+q:requestedBy a owl:ObjectProperty ;
+    rdfs:domain q:ResearchRun ;
+    rdfs:range q:Researcher .
+
+q:requiresDataset a owl:ObjectProperty ;
+    rdfs:range q:Dataset .
+
+q:resultDataset a owl:ObjectProperty ;
+    rdfs:range q:Dataset .
+
+q:ruleVersion a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:securityField a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:sells a owl:ObjectProperty ;
+    rdfs:domain q:Company ;
+    rdfs:range q:Product .
+
+q:snapshotId a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:status a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:storageTable a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:supersedes a owl:ObjectProperty ;
+    rdfs:domain q:StatementVersion ;
+    rdfs:range q:StatementVersion .
+
+q:tableName a owl:DatatypeProperty .
+
+q:tracks a owl:ObjectProperty ;
+    rdfs:domain q:Fund ;
+    rdfs:range q:EquityIndex .
+
+q:usedConfiguration a owl:ObjectProperty ;
+    rdfs:range q:ImplementationConfiguration .
+
+q:usedPriceVersion a owl:ObjectProperty ;
+    rdfs:domain q:FactorObservation ;
+    rdfs:range q:PriceVersion .
+
+q:usesCalculationTool a owl:ObjectProperty ;
+    rdfs:range q:CalculationTool .
+
+q:usesUniverse a owl:ObjectProperty ;
+    rdfs:range q:SecurityUniverse .
+
+q:value a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+q:valueField a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+q:vendor a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:domain q:FactorImplementation ;
+    rdfs:range q:DataVendor .
+
+q:versionField a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+pub:Publication a owl:Class ;
+    rdfs:label "publication" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/FunctionalEntities/Publishers.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/Documents/Document> ;
+    skos:definition "document offered for general distribution and usually produced in multiple copies" .
+
+corp:Corporation a owl:Class ;
+    rdfs:label "corporation" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/LegalEntities/CorporateBodies.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/Organizations/LegalEntity> ;
+    skos:definition "formal organization that is a legal entity (artificial person) distinct from its owners, created under the jurisdiction of the laws of a state or nation" .
+
+<https://spec.edmcouncil.org/fibo/ontology/BE/OwnershipAndControl/ControlParties/EntityControllingParty> a owl:Class ;
+    rdfs:label "entity controlling party" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/OwnershipAndControl/ControlParties.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/ControllingParty> ;
+    skos:definition "party that has the authority to control some legal entity" .
+
+cae:MarketAction a owl:Class ;
+    rdfs:label "market action" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf> ;
+    rdfs:subClassOf cae:Action ;
+    skos:definition "action that is initiated by a market, such as a securities exchange, that affects a legal entity or the securities it issues and may have a material impact on that entity's stakeholders, such as shareholders and creditors" .
+
+cae:Notification a owl:Class ;
+    rdfs:label "notification" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf> ;
+    rdfs:subClassOf cae:MandatoryCorporateAction ;
+    skos:definition "corporate action involving information provided by the issuer having no accounting/financial impact on the holder" .
+
+cae:RegulatoryAction a owl:Class ;
+    rdfs:label "regulatory action" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf> ;
+    rdfs:subClassOf cae:Action ;
+    skos:definition "action initiated by a regulatory agency that affects a legal entity or the securities it issues and may have a material impact on that entity's stakeholders, such as shareholders and creditors" .
+
+<https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/BrokerageFirm> a owl:Class ;
+    rdfs:label "brokerage firm" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FBC/FunctionalEntities/FinancialServicesEntities.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/NonDepositoryInstitution>,
+        <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/BrokerDealer> ;
+    skos:definition "firm in the business of buying and selling securities, operating as both a broker and a dealer, depending on the transaction" .
+
+occ:Calculation a owl:Class ;
+    rdfs:label "calculation" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/DatesAndTimes/Occurrences.rdf> ;
+    rdfs:subClassOf occ:Occurrence ;
+    skos:definition "actual execution of some computation, computational process, or operation that was scheduled or triggered by something" .
+
+occ:OccurrenceKind a owl:Class ;
+    rdfs:label "occurrence kind" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/DatesAndTimes/Occurrences.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/Classifiers/Classifier> ;
+    skos:definition "classifier that specifies the general nature of an occurrence (event)" .
+
+<https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/Control> a owl:Class ;
+    rdfs:label "control" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/OwnershipAndControl/Control.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/PartiesAndSituations/Situation> ;
+    skos:definition "situation in which some party has the power to direct or strongly influence the direction of the management and policies related to something" .
+
+<https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/isControlledPartyOf> a owl:ObjectProperty ;
+    rdfs:label "is controlled party of" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/OwnershipAndControl/Control.rdf> ;
+    skos:definition "indicates a controlling party that has some amount of authority or influence over it" .
+
+analytics:hasFormula a owl:ObjectProperty ;
+    rdfs:label "has formula" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Utilities/Analytics.rdf> ;
+    skos:definition "specifies a concise way of expressing information symbolically, as in a mathematical or chemical formula" .
+
+<https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/BasketOfEquities> a owl:Class ;
+    rdfs:label "basket of equities" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/IND/MarketIndices/BasketIndices.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/Baskets/BasketOfSecurities> ;
+    skos:definition "basket of securities whose constituents are listed shares" .
+
+<https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/EquityIndex> a owl:Class ;
+    rdfs:label "equity index" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/IND/MarketIndices/BasketIndices.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/ReferenceIndex> ;
+    skos:definition "benchmark whose constituents are exclusively equity instruments" .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/CommonShare> a owl:Class ;
+    rdfs:label "common share" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share> ;
+    skos:definition "share that signifies a unit of ownership in a corporation and represents a claim on part of the corporation's assets and earnings" .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/ListedShare> a owl:Class ;
+    rdfs:label "listed share" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share>,
+        <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesListings/ListedSecurity> ;
+    skos:definition "share that is listed on at least one platform" .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/RestrictedShare> a owl:Class ;
+    rdfs:label "restricted share" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share> ;
+    skos:definition "share whose ownership/transfer/sale is subject to special conditions including country-specific restrictions" .
+
+q:Claim a owl:Class ;
+    rdfs:subClassOf docs:FinancialRecord .
+
+q:DividendEvent a owl:Class ;
+    rdfs:subClassOf q:Event .
+
+q:Document a owl:Class ;
+    rdfs:subClassOf docs:FinancialRecord .
+
+q:Factor a owl:Class ;
+    rdfs:subClassOf q:FactorDefinition .
+
+q:FactorValueTable a owl:Class ;
+    rdfs:subClassOf docs:FinancialRecord .
+
+q:FinancialStatement a owl:Class ;
+    rdfs:subClassOf docs:FinancialRecord .
+
+q:JY a q:DataVendor ;
+    rdfs:label "聚源（mock 配置）" .
+
+q:Manufacturing a q:Industry ;
+    rdfs:label "示例制造业" .
+
+q:MomentumFactor a q:Factor ;
+    q:composedOf q:RSTR .
+
+q:RSTR_JY q:adjustment q:RatioAdj ;
+    q:functionVersion "simple_momentum_v1" ;
+    q:implements q:RSTR ;
+    q:outputTable q:FactorValues ;
+    q:vendor q:JY .
+
+q:RSTR_TS q:adjustment q:DiffAdj ;
+    q:functionVersion "simple_momentum_v1" ;
+    q:implements q:RSTR ;
+    q:outputTable q:FactorValues ;
+    q:vendor q:TS .
+
+q:RatioAdj a q:AdjustmentMethod ;
+    owl:differentFrom q:DiffAdj .
+
+q:SecurityUniverse a owl:Class .
+
+q:StyleCategory a owl:Class ;
+    rdfs:subClassOf q:FactorDefinition .
+
+q:TS a q:DataVendor ;
+    rdfs:label "天软（mock 配置）" .
+
+q:adjustment a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:domain q:FactorImplementation ;
+    rdfs:range q:AdjustmentMethod .
+
+q:composedOf a owl:ObjectProperty,
+        owl:TransitiveProperty ;
+    rdfs:domain q:FactorDefinition ;
+    rdfs:range q:FactorDefinition .
+
+q:partOf a owl:ObjectProperty ;
+    owl:inverseOf q:composedOf .
+
+pub:MarketDataProvider a owl:Class ;
+    rdfs:label "market data provider" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/FunctionalEntities/Publishers.rdf> ;
+    rdfs:subClassOf pub:Publisher ;
+    skos:definition "publisher that supplies financial information, reference data, analytics, or related datasets used in financial markets" .
+
+pub:Publisher a owl:Class ;
+    rdfs:label "publisher" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/FunctionalEntities/Publishers.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole> ;
+    skos:definition "role of person(s) or organization(s) responsible for the printing or distribution of an item, whether in digital or print (physical) form" .
+
+corp:PubliclyHeldCompany a owl:Class ;
+    rdfs:label "publicly held company" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/LegalEntities/CorporateBodies.rdf> ;
+    rdfs:subClassOf corp:StockCorporation ;
+    skos:definition "corporation whose shares are traded and held publicly" .
+
+corp:StockCorporation a owl:Class .
+
+cae:CorporateAction a owl:Class ;
+    rdfs:label "corporate action" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf> ;
+    rdfs:subClassOf cae:Action ;
+    skos:definition "action carried out by or specifically relating to a legal entity that may affect the securities it issues and may have a material impact on its stakeholders, such as shareholders and creditors" .
+
+cae:MandatoryCorporateAction a owl:Class .
+
+<https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/EquityInstrument> a owl:Class .
+
+<https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/NonDepositoryInstitution> a owl:Class .
+
+<https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/BrokerDealer> a owl:Class .
+
+<https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/ControllingParty> a owl:Class ;
+    rdfs:label "controlling party" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/OwnershipAndControl/Control.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/PartiesAndSituations/Actor> ;
+    skos:definition "actor that exercises some form of control in the context of some situation" .
+
+analytics:ScopedMeasure a owl:Class .
+
+analytics:StatisticalMeasure a owl:Class ;
+    rdfs:label "statistical measure" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Utilities/Analytics.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/QuantitiesAndUnits/Measure> ;
+    skos:definition "summary (means, mode, total, index, etc.) of the individual quantitative variable values for the statistical units in a specific group (study domain)" .
+
+<https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/ReferenceIndex> a owl:Class ;
+    rdfs:label "reference index" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/IND/MarketIndices/BasketIndices.rdf> ;
+    rdfs:subClassOf analytics:ScopedMeasure ;
+    skos:definition "measure of change in the value of the contents of a basket over a given period of time" .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/Baskets/BasketOfSecurities> a owl:Class .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesListings/ListedSecurity> a owl:Class .
+
+<https://www.omg.org/spec/Commons/Classifiers/Classifier> a owl:Class .
+
+<https://www.omg.org/spec/Commons/Collections/Collection> a owl:Class .
+
+<https://www.omg.org/spec/Commons/Documents/Document> a owl:Class .
+
+<https://www.omg.org/spec/Commons/Documents/Record> a owl:Class .
+
+<https://www.omg.org/spec/Commons/Documents/Specification> a owl:Class .
+
+<https://www.omg.org/spec/Commons/Organizations/LegalEntity> a owl:Class .
+
+<https://www.omg.org/spec/Commons/PartiesAndSituations/Actor> a owl:Class .
+
+<https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole> a owl:Class .
+
+<https://www.omg.org/spec/Commons/PartiesAndSituations/Situation> a owl:Class .
+
+<https://www.omg.org/spec/Commons/QuantitiesAndUnits/Measure> a owl:Class .
+
+q:CalculationTool a owl:Class .
+
+q:Descriptor a owl:Class ;
+    rdfs:subClassOf q:FactorDefinition .
+
+q:DiffAdj a q:AdjustmentMethod .
+
+q:FactorValues a q:FactorValueTable ;
+    q:knowledgeTime "2025-06-03T16:00:00+08:00"^^xsd:dateTime ;
+    q:tableName "factor_study.factor_result" .
+
+q:Fund a owl:Class .
+
+q:FundamentalDescriptor a owl:Class ;
+    rdfs:subClassOf q:Descriptor .
+
+q:FundamentalImpl a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( q:FactorImplementation [ a owl:Restriction ;
+                        owl:onProperty q:implements ;
+                        owl:someValuesFrom q:FundamentalDescriptor ] ) ] .
+
+q:ImplementationConfiguration a owl:Class .
+
+q:Industry a owl:Class .
+
+q:Order a owl:Class .
+
+q:PriceDescriptor a owl:Class ;
+    rdfs:subClassOf q:Descriptor ;
+    owl:disjointWith q:FundamentalDescriptor .
+
+q:ProductA a q:Product ;
+    rdfs:label "示例制造产品" .
+
+q:ResearchRun a owl:Class .
+
+q:usesPIT a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:domain q:FactorImplementation ;
+    rdfs:range xsd:boolean .
+
+q:BroadIndex a q:EquityIndex ;
+    rdfs:label "示例宽基指数" .
+
+q:DataVendor a owl:Class ;
+    rdfs:subClassOf pub:MarketDataProvider .
+
+q:Dataset a owl:Class .
+
+q:ExampleCo a q:Company ;
+    rdfs:label "示例制造公司（虚构）" ;
+    q:inIndustry q:Manufacturing ;
+    q:sells q:ProductA .
+
+q:PriceVersion a owl:Class .
+
+q:Product a owl:Class .
+
+q:RSTR a q:PriceDescriptor ;
+    rdfs:label "Relative Strength 12-month" .
+
+q:Signal a owl:Class .
+
+q:StatementVersion a owl:Class ;
+    rdfs:subClassOf docs:FinancialRecord .
+
+q:implements a owl:ObjectProperty ;
+    rdfs:domain q:FactorImplementation ;
+    rdfs:range q:FactorDefinition .
+
+cae:Action a owl:Class ;
+    rdfs:label "action" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf> ;
+    rdfs:subClassOf occ:Occurrence ;
+    skos:definition "event announced, initiated or carried out by an organization that affects a legal entity or the securities it issues and may have a material impact on that entity's stakeholders, such as shareholders and creditors" .
+
+occ:Occurrence a owl:Class ;
+    rdfs:label "occurrence" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/DatesAndTimes/Occurrences.rdf> ;
+    skos:definition "happening of an OccurrenceKind, i.e., an event" .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share> a owl:Class ;
+    rdfs:label "share" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf> ;
+    rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/EquityInstrument> ;
+    skos:definition "financial instrument that signifies a unit of equity ownership in a corporation, or a unit of ownership in a mutual fund, or interest in a general or limited partnership, or a unit of ownership in a structured product, such as a real estate investment trust" .
+
+q:AdjustmentMethod a owl:Class ;
+    rdfs:subClassOf analytics:Formula .
+
+q:Company a owl:Class ;
+    rdfs:subClassOf corp:PubliclyHeldCompany .
+
+q:EquityIndex a owl:Class .
+
+q:Event a owl:Class ;
+    rdfs:subClassOf occ:Occurrence .
+
+q:FactorObservation a owl:Class .
+
+q:Portfolio a owl:Class .
+
+q:Researcher a owl:Class .
+
+analytics:Formula a owl:Class ;
+    rdfs:label "formula" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Utilities/Analytics.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/Documents/Specification> ;
+    skos:definition "rule expressed in letters and symbols that consists of at least one expression" .
+
+docs:FinancialRecord a owl:Class ;
+    rdfs:label "financial record" ;
+    rdfs:seeAlso <https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Arrangements/Documents.rdf> ;
+    rdfs:subClassOf <https://www.omg.org/spec/Commons/Collections/Collection>,
+        <https://www.omg.org/spec/Commons/Documents/Record> ;
+    skos:definition "record of financial information" .
+
+q:FactorDefinition a owl:Class ;
+    rdfs:subClassOf analytics:StatisticalMeasure ;
+    owl:disjointWith q:FactorImplementation .
+
+q:Security a owl:Class .
+
+q:StockA a q:Security ;
+    rdfs:label "示例 A 股 SEC-A" ;
+    q:issuedBy q:ExampleCo ;
+    q:memberOf q:BroadIndex .
+
+q:FactorImplementation a owl:Class ;
+    rdfs:subClassOf analytics:Formula .

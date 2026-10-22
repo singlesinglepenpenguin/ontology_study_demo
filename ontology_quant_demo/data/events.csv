@@ -1,0 +1,4 @@
+event_id,event_type,valid_time,announce_time,knowledge_time,source,extractor_ver,confidence,magnitude,sign,payload
+E-CUSTOMER,客户需求变化,2025-06-01 10:00:00,2025-06-01 10:00:00,2025-06-01 10:05:00,mock,manual-v1,1,0.2,-1,"{""subject_id"": ""CO-A""}"
+E-CUSTOMER,客户需求变化,2025-06-01 10:00:00,2025-06-01 10:00:00,2025-06-05 10:05:00,mock,manual-v2,1,0.4,-1,"{""subject_id"": ""CO-A""}"
+E-FUTURE,客户需求变化,2025-06-04 10:00:00,2025-06-04 10:00:00,2025-06-04 10:05:00,mock,manual-v1,1,0.5,-1,"{""subject_id"": ""CO-A""}"

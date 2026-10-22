@@ -1,0 +1,15 @@
+@prefix q: <https://example.org/quant#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+q:FactorImplementationShape a sh:NodeShape ; sh:targetClass q:FactorImplementation ;
+ sh:property [ sh:path q:vendor ; sh:minCount 1 ; sh:maxCount 1 ; sh:class q:DataVendor ] ;
+ sh:property [ sh:path q:implements ; sh:minCount 1 ; sh:class q:FactorDefinition ] .
+q:PriceImplShape a sh:NodeShape ; sh:targetClass q:PriceImpl ;
+ sh:property [ sh:path q:adjustment ; sh:minCount 1 ; sh:maxCount 1 ; sh:class q:AdjustmentMethod ] .
+q:FundamentalImplShape a sh:NodeShape ; sh:targetClass q:FundamentalImpl ;
+ sh:property [ sh:path q:usesPIT ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] .
+q:ImplementationConfigurationShape a sh:NodeShape ; sh:targetClass q:ImplementationConfiguration ;
+ sh:property [ sh:path q:configurationOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class q:FactorImplementation ] ;
+ sh:property [ sh:path q:configId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+ sh:property [ sh:path q:configuredAdjustment ; sh:minCount 1 ; sh:maxCount 1 ; sh:class q:AdjustmentMethod ] ;
+ sh:property [ sh:path q:functionVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .

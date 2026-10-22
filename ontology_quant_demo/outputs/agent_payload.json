@@ -1,0 +1,95 @@
+{
+  "tool": "compare_implementations",
+  "run_id": "BATCH-001",
+  "request": {
+    "factor": "RSTR",
+    "pool": "ResearchPool",
+    "start": "2020-06-30",
+    "end": "2025-05-31",
+    "implementations": [
+      "RSTR_JY",
+      "RSTR_TS"
+    ],
+    "configurations": [
+      {
+        "impl": "RSTR_JY",
+        "config_id": "C1",
+        "adjustment": "RatioAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      },
+      {
+        "impl": "RSTR_TS",
+        "config_id": "C1",
+        "adjustment": "DiffAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      }
+    ],
+    "input_snapshot_id": "M1",
+    "as_of": "2025-06-03 17:00:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "summary": [
+    {
+      "impl": "RSTR_JY",
+      "observations": 14400,
+      "securities": 240,
+      "months": 60,
+      "mean_value": 0.06943782201671854,
+      "min_value": -0.01919354484216429,
+      "max_value": 0.23646896357284541
+    },
+    {
+      "impl": "RSTR_TS",
+      "observations": 14400,
+      "securities": 240,
+      "months": 60,
+      "mean_value": 0.06981425254085126,
+      "min_value": -0.0190533967571217,
+      "max_value": 0.24133530526315794
+    }
+  ],
+  "comparison": {
+    "compared_pairs": 14400,
+    "mean_absolute_difference_pp": 0.03875055346069305,
+    "max_absolute_difference_pp": 0.7005511710636014
+  },
+  "top_differences": [
+    {
+      "security_id": "StockA",
+      "observation_date": "2024-11-30",
+      "ratio_value": 0.16034132845084814,
+      "diff_value": 0.16734684016148416,
+      "difference_pp": -0.7005511710636014
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2024-12-31",
+      "ratio_value": 0.19386447148811525,
+      "diff_value": 0.200596349807024,
+      "difference_pp": -0.6731878318908757
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2025-01-31",
+      "ratio_value": 0.21436134632083848,
+      "diff_value": 0.22075557006043178,
+      "difference_pp": -0.6394223739593308
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2025-02-28",
+      "ratio_value": 0.21565771907339504,
+      "diff_value": 0.2216384339204016,
+      "difference_pp": -0.5980714847006574
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2025-03-31",
+      "ratio_value": 0.20942325799286632,
+      "diff_value": 0.21498897094613567,
+      "difference_pp": -0.5565712953269353
+    }
+  ]
+}

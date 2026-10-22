@@ -1,0 +1,7 @@
+impl_id,descriptor_id,vendor_id,adjustment,uses_pit,function_version,pipeline_id
+RSTR_JY,RSTR,JY,RatioAdj,,simple_momentum_v1,P1
+RSTR_TS,RSTR,TS,DiffAdj,,simple_momentum_v1,P1
+RSTR_LEGACY,RSTR,TS,,,,
+BTOP_JY_PIT,BTOP,JY,,true,,
+BTOP_TS_LATEST,BTOP,TS,,false,,
+BTOP_TEAM_X,BTOP,JY,,,,

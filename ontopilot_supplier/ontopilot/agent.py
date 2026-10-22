@@ -24,6 +24,54 @@ class AgentState(TypedDict):
     pending_action: dict | None
 
 
+def create_agent_graph(llm: BaseChatModel, tools: list, *, serialize_tools: bool = False,
+                       require_first_tool: bool = False):
+    """Shared OntoPilot model/tool graph for synchronous and streaming callers."""
+    from langchain_core.runnables import RunnableLambda
+
+    model = llm.bind_tools(tools)
+    first_model = llm.bind_tools(tools, tool_choice="required") if require_first_tool else model
+
+    def active_model(state):
+        return first_model if isinstance(state["messages"][-1], HumanMessage) else model
+
+    def invoke(state):
+        return {"messages": [active_model(state).invoke(state["messages"])]}
+
+    async def ainvoke(state):
+        return {"messages": [await active_model(state).ainvoke(state["messages"])]}
+
+    def route(state):
+        return "tools" if getattr(state["messages"][-1], "tool_calls", None) else "end"
+
+    builder = StateGraph(AgentState)
+    builder.add_node("llm_node", RunnableLambda(invoke, afunc=ainvoke))
+    # A turn's functions share runtime state and may require a preceding query.
+    # Serialize tool calls in each model response, preserving their declared order.
+    node = ToolNode(tools)
+
+    def invoke_tools(state, config):
+        calls = state["messages"][-1].tool_calls
+        messages = []
+        for call in calls:
+            result = node.invoke([call], config)
+            messages.extend(result["messages"] if isinstance(result, dict) else result)
+        return {"messages": messages}
+
+    async def ainvoke_tools(state, config):
+        messages = []
+        for call in state["messages"][-1].tool_calls:
+            result = await node.ainvoke([call], config)
+            messages.extend(result["messages"] if isinstance(result, dict) else result)
+        return {"messages": messages}
+
+    builder.add_node("tool_node", RunnableLambda(invoke_tools, afunc=ainvoke_tools) if serialize_tools else node)
+    builder.set_entry_point("llm_node")
+    builder.add_conditional_edges("llm_node", route, {"tools": "tool_node", "end": END})
+    builder.add_edge("tool_node", "llm_node")
+    return builder.compile()
+
+
 def run_turn(
     runtime: OntologyRuntime,
     llm: BaseChatModel,
@@ -40,8 +88,6 @@ def run_turn(
     """Run one conversation turn. Returns response text, trace events, and confirmation state."""
     turn_id = str(uuid.uuid4())
     tools = create_tools(runtime, user_id, role, turn_id)
-    tool_node = ToolNode(tools)
-    llm_with_tools = llm.bind_tools(tools)
 
     prompt_builder = PromptBuilder(schema, governance)
     available_functions = governance.get_allowed_functions(role) if hasattr(governance, "get_allowed_functions") else []
@@ -65,23 +111,7 @@ def run_turn(
         messages.extend(history)
     messages.append(HumanMessage(content=user_message))
 
-    def llm_node(state: AgentState) -> AgentState:
-        response = llm_with_tools.invoke(state["messages"])
-        return {"messages": [response]}
-
-    def route_after_llm(state: AgentState) -> str:
-        last = state["messages"][-1]
-        if hasattr(last, "tool_calls") and last.tool_calls:
-            return "tools"
-        return "end"
-
-    builder = StateGraph(AgentState)
-    builder.add_node("llm_node", llm_node)
-    builder.add_node("tool_node", tool_node)
-    builder.set_entry_point("llm_node")
-    builder.add_conditional_edges("llm_node", route_after_llm, {"tools": "tool_node", "end": END})
-    builder.add_edge("tool_node", "llm_node")
-    graph = builder.compile()
+    graph = create_agent_graph(llm, tools)
 
     initial_state: AgentState = {
         "messages": messages,

@@ -1,0 +1,70 @@
+@prefix q: <https://example.org/quant#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix analytics: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/> .
+@prefix docs: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
+@prefix pub: <https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/Publishers/> .
+@prefix corp: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/> .
+@prefix cae: <https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/> .
+@prefix occ: <https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/> .
+
+q:ontology a owl:Ontology ; rdfs:comment "教学扩展；FIBO 仅摘取部分词汇，无远程 imports。" .
+# 定义是抽象测量口径，实现是带数据来源/配置的计算规范；两者均为元数据。
+q:FactorDefinition a owl:Class ; rdfs:subClassOf analytics:StatisticalMeasure ; owl:disjointWith q:FactorImplementation .
+q:StyleCategory a owl:Class ; rdfs:subClassOf q:FactorDefinition .
+q:Factor a owl:Class ; rdfs:subClassOf q:FactorDefinition .
+q:Descriptor a owl:Class ; rdfs:subClassOf q:FactorDefinition .
+q:PriceDescriptor a owl:Class ; rdfs:subClassOf q:Descriptor ; owl:disjointWith q:FundamentalDescriptor .
+q:FundamentalDescriptor a owl:Class ; rdfs:subClassOf q:Descriptor .
+q:FactorImplementation a owl:Class ; rdfs:subClassOf analytics:Formula .
+q:DataVendor a owl:Class ; rdfs:subClassOf pub:MarketDataProvider .
+q:AdjustmentMethod a owl:Class ; rdfs:subClassOf analytics:Formula .
+q:ProcessingStep a owl:Class ; rdfs:subClassOf analytics:Formula .
+q:Pipeline a owl:Class ; rdfs:subClassOf analytics:Formula .
+q:FactorValueTable a owl:Class ; rdfs:subClassOf docs:FinancialRecord .
+q:Document a owl:Class ; rdfs:subClassOf docs:FinancialRecord .
+q:Claim a owl:Class ; rdfs:subClassOf docs:FinancialRecord .
+q:StatementVersion a owl:Class ; rdfs:subClassOf docs:FinancialRecord .
+q:FinancialStatement a owl:Class ; rdfs:subClassOf docs:FinancialRecord .
+q:Company a owl:Class ; rdfs:subClassOf corp:PubliclyHeldCompany .
+q:Event a owl:Class ; rdfs:subClassOf occ:Occurrence .
+q:RestatementEvent a owl:Class ; rdfs:subClassOf q:Event, cae:CorporateAction .
+
+q:implements a owl:ObjectProperty ; rdfs:domain q:FactorImplementation ; rdfs:range q:FactorDefinition .
+q:vendor a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain q:FactorImplementation ; rdfs:range q:DataVendor .
+q:adjustment a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain q:FactorImplementation ; rdfs:range q:AdjustmentMethod .
+q:usesPIT a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain q:FactorImplementation ; rdfs:range xsd:boolean .
+q:composedOf a owl:ObjectProperty, owl:TransitiveProperty ; rdfs:domain q:FactorDefinition ; rdfs:range q:FactorDefinition .
+q:partOf a owl:ObjectProperty ; owl:inverseOf q:composedOf .
+q:contributesTo a owl:ObjectProperty ; owl:propertyChainAxiom (q:implements q:partOf) .
+q:PriceImpl a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (q:FactorImplementation [ a owl:Restriction ; owl:onProperty q:implements ; owl:someValuesFrom q:PriceDescriptor ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty q:adjustment ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+q:FundamentalImpl a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (q:FactorImplementation [ a owl:Restriction ; owl:onProperty q:implements ; owl:someValuesFrom q:FundamentalDescriptor ]) ] .
+q:PITImpl a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (q:FundamentalImpl [ a owl:Restriction ; owl:onProperty q:usesPIT ; owl:hasValue true ]) ] .
+q:NonPITImpl a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (q:FundamentalImpl [ a owl:Restriction ; owl:onProperty q:usesPIT ; owl:hasValue false ]) ] .
+
+q:pipeline a owl:ObjectProperty .
+q:hasStep a owl:ObjectProperty .
+q:nextStep a owl:ObjectProperty .
+q:outputTable a owl:ObjectProperty .
+q:asserts a owl:ObjectProperty ; rdfs:domain q:Document ; rdfs:range q:Claim .
+q:about a owl:ObjectProperty .
+q:company a owl:ObjectProperty .
+q:broker a owl:ObjectProperty .
+q:supersedes a owl:ObjectProperty ; rdfs:domain q:StatementVersion ; rdfs:range q:StatementVersion .
+q:hasVersion a owl:ObjectProperty ; rdfs:domain q:FinancialStatement ; rdfs:range q:StatementVersion .
+q:changes a owl:ObjectProperty .
+q:metric a owl:DatatypeProperty .
+q:period a owl:DatatypeProperty .
+q:value a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+q:direction a owl:DatatypeProperty .
+q:docType a owl:DatatypeProperty .
+q:analyst a owl:DatatypeProperty .
+q:originalText a owl:DatatypeProperty .
+q:knowledgeTime a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+q:announceTime a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+q:functionVersion a owl:DatatypeProperty .
+q:tableName a owl:DatatypeProperty .
+q:position a owl:DatatypeProperty .

@@ -1,0 +1,14 @@
+同一份数据：RDF 记录事实，RDFS 推类型，OWL RL 再推分类和血缘。
+这里只打印预先选定的业务三元组，省略标准词汇的闭包。
+
+RDF：
+  以上目标三元组均未新增。
+
+RDFS：
+  + RSTR_JY a FactorImplementation
+
+OWL RL：
+  + BTOP_JY_PIT a PITImpl
+  + RSTR_JY a PriceImpl
+  + RSTR_JY contributesTo Momentum
+  + Value composedOf BTOP

@@ -1,0 +1,145 @@
+FIBO 官方最新 Release：master_2026Q2（2026-07-14 发布）
+查看日期：2026-10-20
+来源：https://github.com/edmcouncil/fibo/releases/latest
+摘取方式：IRI、label、definition、命名直接父类；未导入匿名限制及完整依赖。不能把本 Demo 的一致性等同于完整 FIBO 一致性。
+
+https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/Corporation
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/LegalEntities/CorporateBodies.rdf
+命名直接父类：https://www.omg.org/spec/Commons/Organizations/LegalEntity
+
+https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/PubliclyHeldCompany
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/LegalEntities/CorporateBodies.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/StockCorporation
+
+https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/CommonShare
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share
+
+https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/ListedShare
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share, https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesListings/ListedSecurity
+
+https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/RestrictedShare
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share
+
+https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/Share
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/SEC/Equities/EquityInstruments.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/EquityInstrument
+
+https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/BasketOfEquities
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/IND/MarketIndices/BasketIndices.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/Baskets/BasketOfSecurities
+
+https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/EquityIndex
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/IND/MarketIndices/BasketIndices.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/ReferenceIndex
+
+https://spec.edmcouncil.org/fibo/ontology/IND/MarketIndices/BasketIndices/ReferenceIndex
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/IND/MarketIndices/BasketIndices.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/ScopedMeasure
+
+https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/Action
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/Occurrence
+
+https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/CorporateAction
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/Action
+
+https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/MarketAction
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/Action
+
+https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/Notification
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/MandatoryCorporateAction
+
+https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/RegulatoryAction
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/CAE/CorporateEvents/CorporateActions.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/Action
+
+https://spec.edmcouncil.org/fibo/ontology/BE/OwnershipAndControl/ControlParties/EntityControllingParty
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/OwnershipAndControl/ControlParties.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/ControllingParty
+
+https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/Control
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/OwnershipAndControl/Control.rdf
+命名直接父类：https://www.omg.org/spec/Commons/PartiesAndSituations/Situation
+
+https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/ControllingParty
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/OwnershipAndControl/Control.rdf
+命名直接父类：https://www.omg.org/spec/Commons/PartiesAndSituations/Actor
+
+https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Control/isControlledPartyOf
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/OwnershipAndControl/Control.rdf
+命名直接父类：无
+
+https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/Publishers/MarketDataProvider
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/FunctionalEntities/Publishers.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/Publishers/Publisher
+
+https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/Publishers/Publication
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/FunctionalEntities/Publishers.rdf
+命名直接父类：https://www.omg.org/spec/Commons/Documents/Document
+
+https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/Publishers/Publisher
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/BE/FunctionalEntities/Publishers.rdf
+命名直接父类：https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole
+
+https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/BrokerageFirm
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FBC/FunctionalEntities/FinancialServicesEntities.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/NonDepositoryInstitution, https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/BrokerDealer
+
+https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/Formula
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Utilities/Analytics.rdf
+命名直接父类：https://www.omg.org/spec/Commons/Documents/Specification
+
+https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/StatisticalMeasure
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Utilities/Analytics.rdf
+命名直接父类：https://www.omg.org/spec/Commons/QuantitiesAndUnits/Measure
+
+https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/hasFormula
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Utilities/Analytics.rdf
+命名直接父类：无
+
+https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/FinancialRecord
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/Arrangements/Documents.rdf
+命名直接父类：https://www.omg.org/spec/Commons/Collections/Collection, https://www.omg.org/spec/Commons/Documents/Record
+
+https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/Calculation
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/DatesAndTimes/Occurrences.rdf
+命名直接父类：https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/Occurrence
+
+https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/Occurrence
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/DatesAndTimes/Occurrences.rdf
+命名直接父类：无
+
+https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/OccurrenceKind
+来源：https://github.com/edmcouncil/fibo/blob/master_2026Q2/FND/DatesAndTimes/Occurrences.rdf
+命名直接父类：https://www.omg.org/spec/Commons/Classifiers/Classifier
+
+扩展边界：
+- q:FactorDefinition / Descriptor 以 StatisticalMeasure 为上位概念；q:FactorImplementation / AdjustmentMethod / ProcessingStep 以 Formula 为上位概念。分类层次与计算规范是本例的建模选择，不是 FIBO 原生量化因子方案。
+- q:DataVendor 复用 MarketDataProvider；q:Document / Claim / StatementVersion / FactorValueTable 表示本例的金融信息记录，挂在 FinancialRecord 下。
+- q:Event 挂在 Occurrence 下；仅 q:RestatementEvent 同时挂在 CAE CorporateAction 下。政策事件不能一概当作 CorporateAction。
+- FIBO Viewer 网页已访问，静态访问未提供完整交互搜索结果。因此不作“整个 FIBO 完全没有量化因子或 A 股事件”的否定断言；核实到的相近概念包括 StatisticalMeasure、Formula、RestrictedShare、Notification。
+- 本例额外的因子参数、A 股事件时间规则、文档观点模型均明确标为自建扩展。
+
+真实财务事实来源（查看日期 2026-10-20）：
+1. 至纯科技 2026-024：第 1–2 页说明追溯调整 2021–2024 年、不涉及营业收入、董事会于 2026-04-28 审议；第 6 页列归母净利润。
+https://static.cninfo.com.cn/finalpage/2026-04-30/1225265073.PDF
+2023：377277343.39 → 230435442.04 元；2024：23597485.84 → -135727745.57 元。
+2. 公司官网 2024 年报第 13 页确认原数值；发布目录日期 2025-04-29，与上交所年报公告路径日期一致。
+https://www.pncs.cn/upload/file/20250429/5abd01963a7ae4a08e59185251bfd8eb.pdf
+https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-04-29/603690_20250429_G0MW.pdf
+上交所链接本次下载返回验证页，正文改由公司官网获取。没有核实具体日内披露时刻；Demo 入库时刻设为当日 23:59:59 的教学假设。
+3. 至纯科技 2025 年报第 9 页：2023 年扣非归母净利润 102061627.39 → -44780273.96 元；归母净利润仍为正。此表支持“2023 扣非口径变号”，不将公告笼统表述误写成“2023 归母变号”。
+https://static.cninfo.com.cn/finalpage/2026-04-30/1225267363.PDF
+4. 康佳集团更正公告：第 3 页 2022 年归母净利润 -1470466806.68 → -1723210310.01 元；第 6 页 2024 年 -3295588668.77 → -3725557221.78 元。
+https://static.cninfo.com.cn/finalpage/2026-04-29/1225232019.PDF
+
+用户提供资料与方法边界：
+- CNLT&CNTR因子介绍 .pdf（MSCI，2021.7）：第 3 页因子结构；第 13 页 RSTR/HALPHA；第 18 页 Book-to-Price；第 2 页 PIT。PDF 第 18 页写 Book-to-Price，BTOP 是本例沿用的缩写，亦见国泰君安报告第 7 页；不声称该缩写印在 CNE6 第 18 页。
+- CNE6 RSTR：252 日对数超额收益、126 日半衰期，再以滞后 11 日的 11 日窗口平均。用户确认 Demo 改用简单价格比，不复刻 CNE6。
+- 国泰君安《基于组合权重优化的风格中性多因子选股策略》（2015-04-26）：第 7–8 页去极值/标准化，第 25–26 页组合行业/风格中性约束。Demo 的 OLS 因子残差化是教学设计，不等同于报告的组合权重优化，不引用其业绩。

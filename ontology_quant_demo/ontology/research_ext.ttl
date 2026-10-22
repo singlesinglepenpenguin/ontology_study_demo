@@ -1,0 +1,71 @@
+@prefix q: <https://example.org/quant#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 本地研究场景的自建扩展，不声称以下类直接来自 FIBO。
+q:Researcher a owl:Class .
+q:Security a owl:Class .
+q:Industry a owl:Class .
+q:EquityIndex a owl:Class .
+q:PriceVersion a owl:Class .
+q:DividendEvent a owl:Class ; rdfs:subClassOf q:Event .
+q:ResearchRun a owl:Class .
+q:FactorObservation a owl:Class .
+q:Fund a owl:Class .
+q:Product a owl:Class .
+q:Signal a owl:Class .
+q:Portfolio a owl:Class .
+q:Order a owl:Class .
+q:holds a owl:ObjectProperty ; rdfs:range q:Security .
+q:tracks a owl:ObjectProperty ; rdfs:domain q:Fund ; rdfs:range q:EquityIndex .
+q:benchmarkedTo a owl:ObjectProperty ; rdfs:domain q:Portfolio ; rdfs:range q:EquityIndex .
+q:sells a owl:ObjectProperty ; rdfs:domain q:Company ; rdfs:range q:Product .
+q:mentions a owl:ObjectProperty ; rdfs:domain q:Event ; rdfs:range q:Product .
+q:derivedFrom a owl:ObjectProperty ; rdfs:domain q:Signal ; rdfs:range q:FactorObservation .
+q:proposedFor a owl:ObjectProperty ; rdfs:domain q:Signal ; rdfs:range q:Portfolio .
+q:basedOn a owl:ObjectProperty ; rdfs:domain q:Order ; rdfs:range q:Signal .
+q:forPortfolio a owl:ObjectProperty ; rdfs:domain q:Order ; rdfs:range q:Portfolio .
+q:status a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:ruleVersion a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:covers a owl:ObjectProperty ; rdfs:domain q:Researcher ; rdfs:range q:Security .
+q:maintains a owl:ObjectProperty ; rdfs:domain q:Researcher ; rdfs:range q:FactorImplementation .
+q:issuedBy a owl:ObjectProperty ; rdfs:domain q:Security ; rdfs:range q:Company .
+q:inIndustry a owl:ObjectProperty ; rdfs:domain q:Company ; rdfs:range q:Industry .
+q:memberOf a owl:ObjectProperty ; rdfs:domain q:Security ; rdfs:range q:EquityIndex .
+q:forSecurity a owl:ObjectProperty ; rdfs:range q:Security .
+q:calculatedBy a owl:ObjectProperty ; rdfs:domain q:FactorObservation ; rdfs:range q:FactorImplementation .
+q:usedPriceVersion a owl:ObjectProperty ; rdfs:domain q:FactorObservation ; rdfs:range q:PriceVersion .
+q:generatedBy a owl:ObjectProperty ; rdfs:domain q:FactorObservation ; rdfs:range q:ResearchRun .
+q:requestedBy a owl:ObjectProperty ; rdfs:domain q:ResearchRun ; rdfs:range q:Researcher .
+q:lastPrice a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+q:configId a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:asOf a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
+
+# 批量研究目录：类表示可复用元数据，不把每一条行情或因子值实例化到图中。
+q:Dataset a owl:Class .
+q:SecurityUniverse a owl:Class .
+q:CalculationTool a owl:Class .
+q:ResearchTool a owl:Class .
+q:ImplementationConfiguration a owl:Class .
+q:configurationOf a owl:ObjectProperty ; rdfs:range q:FactorImplementation .
+q:configuredAdjustment a owl:ObjectProperty ; rdfs:domain q:ImplementationConfiguration ; rdfs:range q:AdjustmentMethod .
+q:usedConfiguration a owl:ObjectProperty ; rdfs:range q:ImplementationConfiguration .
+q:calculationTool a owl:ObjectProperty ; rdfs:range q:CalculationTool .
+q:usesCalculationTool a owl:ObjectProperty ; rdfs:range q:CalculationTool .
+q:requiresDataset a owl:ObjectProperty ; rdfs:range q:Dataset .
+q:producesDataset a owl:ObjectProperty ; rdfs:range q:Dataset .
+q:resultDataset a owl:ObjectProperty ; rdfs:range q:Dataset .
+q:usesUniverse a owl:ObjectProperty ; rdfs:range q:SecurityUniverse .
+q:storageTable a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:entrypoint a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:inputSnapshotId a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:snapshotId a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:frequency a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:dateField a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:valueField a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:versionField a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:securityField a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:description a owl:DatatypeProperty ; rdfs:range xsd:string .
+q:memberCount a owl:DatatypeProperty ; rdfs:range xsd:integer .
+q:lookbackIntervals a owl:DatatypeProperty ; rdfs:range xsd:integer .
