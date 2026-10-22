@@ -101,6 +101,8 @@ def language(data):
     c = '''<h3>语义技术栈的分工</h3>
 <p>沿用图中的计算实现 <b>RSTR_JY</b> 和指标 <b>RSTR</b>，依次介绍身份标识、事实表示、类型词汇、逻辑公理、数据校验与查询。</p>
 <div class="fig"><div class="flow"><span><b>IRI</b><br>给 RSTR_JY 一个固定地址</span><span><b>RDF</b><br>记下“它实现 RSTR”</span><span><b>RDFS</b><br>推出它是计算实现</span><span><b>OWL</b><br>再推出它是价格类实现</span><span><b>SHACL</b><br>检查复权有没有填</span><span><b>SPARQL</b><br>把两套配置查出来</span></div><div class="cap">这是讲解顺序。SHACL 与 SPARQL 可直接处理 RDF，不要求先使用 OWL；3.5、3.6 分别展开校验与查询。</div></div>
+<h4>RDF、OWL 和 Turtle 不是互斥选项</h4>
+<p><b>RDF</b> 是用三元组组织信息的图数据模型；<b>OWL</b> 是定义类、属性和逻辑公理的本体语言，其内容可以表达为 RDF 图；<b>Turtle</b> 是保存 RDF 图的文本格式，常用扩展名为 .ttl。本例用 OWL 构建本体，以 Turtle 保存定义与事实。用 RDFLib 读取这些内容，并不意味着只用了 RDF、没有使用 OWL。</p>
 <h3>RDF 与 RDFS：事实和类型</h3>
 <p><b>IRI</b> 是对象的地址，不是显示名称。页面上写 RSTR_JY，机器认的是整段地址。显示名可以改，地址不变，就还是同一个对象。</p>'''
     c += code('https://example.org/quant#RSTR_JY', shown=True)

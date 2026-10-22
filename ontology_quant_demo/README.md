@@ -29,7 +29,7 @@ HermiT 需要 Java。默认 `/opt/homebrew/opt/openjdk/bin/java`，其他路径�
 
 - 共享 `agent.create_agent_graph`（LangGraph StateGraph / ToolNode）、`llm.create_llm_from_config`、`PromptBuilder`。
 - 共享 `OntologyRuntime`、`SchemaRegistry`、`FunctionRegistry`、`PermissionEvaluator`、审计与 Trace，以及 `create_tools` 生成的 `object_query` / `call_function`。
-- `quant_runtime.py` 提供 RDF 目录的 ObjectStore 适配、量化上下文和函数注册；元数据来自真实 TTL，数值由 chDB 接口查询本地持久化 ClickHouse。
+- `quant_runtime.py` 提供 OWL 本体定义及 RDF 实例的 ObjectStore 适配、量化上下文和函数注册；元数据来自真实 TTL，数值由 chDB 接口查询本地持久化 ClickHouse。
 - `quant_agent.py` 将共享图的事件转换成网页 SSE；量化入口不再手写 HTTP 模型请求和工具循环。
 - 本机 Demo 角色由后端固定为 researcher，不是多人认证系统；只有只读查询和计算函数。
 

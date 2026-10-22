@@ -33,7 +33,7 @@ def demo_chapter(data):
     c += '<p>前面的总图说明类型和关系；图中有“因子结果”这一类型，不代表必须把所有股票、所有日期的结果都物化成图节点。原 RES-1 等只是用于解释关联与历史复现的小量样本。</p>'
     c += table(['内容','本例的处理方式'],[
         ('RSTR 的含义、公式、窗口、复权方式、函数版本','在本体及关联配置中统一登记；两套实现供整个研究池共用'),
-        ('行情表在哪里、字段是什么、如何引用版本','目录登记数据表、观测日期字段、频率和输入快照 M1'),
+        ('行情如何关联、字段含义是什么、如何引用版本','本体登记数据集、观测日期字段、频率和输入快照 M1'),
         ('多年、多股票的行情与因子值','保存在 ClickHouse 数值表中，通过工具查询，不逐值写入图谱'),
         ('分红等相关事件','事件数据按证券、日期关联；程序查询窗口内事件并处理复权'),
         ('重要研究用了什么、得到了什么','保存股票池、日期范围、实现与配置、输入快照和结果表引用'),
@@ -51,8 +51,8 @@ def demo_chapter(data):
         ('输入数据引用','MonthlyPrices → market_price；CorporateEvents → corporate_event；完整快照 M1'),
         ('股票池与结果引用','ResearchPool → universe_member；BatchFactorValues → factor_value'),
     ])
-    c += '<h4>本体文件与数据如何落地</h4><p>复用 fibo_subset.ttl 的金融概念，在 quant_ext.ttl 和 research_ext.ttl 定义本地类型与关系，再把实现、配置、数据表与函数入口写入 batch_catalog.ttl。RDFLib 读取这些 TTL，离线流程通过 HermiT 推理和 SHACL 校验，运行后保存 outputs/batch_catalog.ttl 作为可查询目录。</p>'
-    c += '<p>批量数值使用 chDB 内嵌 ClickHouse，持久化到 .work/batch-study/。六张表分别保存 universe_member 股票池、market_price 行情、corporate_event 分红、implementation_config 配置、factor_value 结果与 research_run 运行引用。数据集节点用 storageTable 指向实际表，security_id、config_id、input_snapshot_id 和 run_id 连接研究依据。</p>'
+    c += '<h4>用 OWL 建模，按数据特点分别保存</h4><p>以 FIBO 的金融概念为基础，用 OWL 定义指标、计算实现及其关系、公理，再登记具体实现、配置、数据集与工具。OWL 模型与实例事实采用 Turtle 格式保存，程序用 RDFLib 读取；HermiT 执行逻辑分类与一致性检查，SHACL 检查配置是否显式填全。这里使用的是 OWL 本体，RDF 是它的图表示方式。</p>'
+    c += '<p>批量行情和因子值采用 ClickHouse 列式存储；股票池、事件、配置与研究记录也按结构化表保存。每条结果关联证券、配置、输入快照和研究运行，用这些标识连接本体中的定义与数值计算依据。</p>'
     c += '<h4>把研究依据写成明确的对象与关系</h4>'
     c += table(['类','本例中的个体','登记的属性或关系'],[
         ('FactorDefinition','RSTR','指标含义；两套实现分别 implements RSTR'),
@@ -113,24 +113,28 @@ def demo_chapter(data):
 def implementation(data):
     records = json.loads((ROOT / 'outputs/ai_dialogues.json').read_text())['records']
     record = next(r for r in records if r['title'] == '五年批量研究')
-    c = '<h3>用现有 Agent 框架承接研究请求</h3>'
-    c += '<p>第五章已经建立 RSTR 的定义、配置、数据引用和计算函数。本章只看一项任务：研究员用自然语言发起五年批量研究，Agent 找到统一口径，调用计算，并返回可核对的结果。</p>'
-    c += '<p>本例直接复用 <code>ontopilot_supplier/ontopilot</code> 的框架。FastAPI 提供对话服务和 SSE 流式输出；LangChain 的 ChatOpenAI 适配 DeepSeek；LangGraph 的 StateGraph 编排模型节点与 ToolNode。共享 OntologyRuntime 负责查询与业务执行，SchemaRegistry、FunctionRegistry、PromptBuilder 以及审计组件继续沿用。</p>'
-    c += '<div class="fig"><div class="flow"><span>研究问题 → FastAPI</span><span>LangGraph：模型节点 ↔ ToolNode</span><span>OntologyRuntime：权限、查询、函数注册</span><span>RDF 目录 / ClickHouse / Python 计算</span></div><div class="cap">工具结果以 ToolMessage 回到模型，模型决定继续查证还是形成回答；图执行事件转换为网页上的步骤与流式文字。</div></div>'
-    c += '<h3>本体、数值和对话分别存在哪里</h3>'
-    c += table(['内容', '实际位置', '如何使用'], [
-        ('本体定义与研究目录', 'ontology/*.ttl、data/*.ttl；运行目录 outputs/batch_catalog.ttl', 'RDFLib 加载为 RDF 图；登记类型、关系、实现、配置、数据表和函数入口'),
-        ('批量行情、事件与因子值', 'chDB 内嵌 ClickHouse；持久化目录 .work/batch-study/', 'Python 通过 chdb.session.Session 打开本地库，用 db.query 执行 SQL'),
-        ('批量库六张表', 'universe_member、market_price、corporate_event、implementation_config、factor_value、research_run', '分别保存股票池、行情、分红、配置、结果与研究运行；库名为 batch_study'),
-        ('输入快照文件', 'data/batch/market_price.csv、corporate_event.csv、manifest.json', '保存模拟价格、分红及 M1 快照的范围说明，教学入口据此生成或核对数据'),
-        ('聊天历史与完整工具返回', 'SQLite：.work/quant-chat.sqlite', '网页重开对话时读取已保存的消息和工具实录'),
-        ('业务函数审计', 'SQLite：.work/quant-agent-audit.sqlite', '共享 Runtime 记录调用身份、函数、参数与结果摘要，并返回 Trace'),
+    c = '<h3>基于本体的个人 AI 应用</h3>'
+    c += '<p>这是一款围绕个人量化研究工作的 AI 应用：研究员用自然语言询问因子口径、发起批量计算或追查单只股票，AI 按本体中登记的定义、配置、数据引用与业务能力取得依据，再组织结果。第五章建立的 RSTR 模型和计算能力，在这里成为可对话使用的研究服务。</p>'
+    c += '<p>系统由语义模型、Agent 编排与数据计算三层组成：OWL 描述因子与计算实现的含义和逻辑约束；LangGraph 编排模型节点与工具节点；本体运行时负责查询、函数注册、权限检查和审计。FastAPI 提供对话与流式输出，LangChain 的 ChatOpenAI 连接 DeepSeek，ClickHouse 与 Python 完成数据查询及数值计算。</p>'
+    c += '<div class="fig"><div class="flow"><span>研究问题 → FastAPI</span><span>LangGraph：模型节点 ↔ ToolNode</span><span>OntologyRuntime：权限、查询、函数注册</span><span>OWL 本体与 RDF 实例</span><span>ClickHouse 数据与 Python 计算</span></div><div class="cap">工具结果以 ToolMessage 回到模型，模型决定继续查证还是形成回答；图执行事件转换为网页上的步骤与流式文字。</div></div>'
+    c += '<p>同样的方式也适用于自己的 AI 编辑器：编辑器承担对话入口，接入本体摘要和工具调用接口；业务服务提供统一的因子定义、数据查询与计算。研究知识和业务函数可以持续维护，让网页应用与编辑器使用同一套研究口径。</p>'
+    c += '<h3>项目本体、数值和对话分别存在哪里</h3>'
+    c += table(['数据类别', '存储方式', '在研究中的作用'], [
+        ('本体定义与逻辑公理', 'OWL 本体，以 RDF 图表达、Turtle 格式保存', '定义指标、计算实现、对象关系、等价类和约束，支持自动分类与一致性检查'),
+        ('具体实现、配置与数据引用', 'RDF 实例事实，与本体定义关联', '说明采用哪套方法、复权配置、数据集和函数版本'),
+        ('行情、事件与因子值', 'ClickHouse 列式表', '按证券和日期处理批量数据，保存结果及配置、快照、运行标识'),
+        ('输入快照', '结构化价格与事件文件，配套快照说明', '固定研究所用的数据范围、版本和记录数，支持结果核对'),
+        ('对话与工具返回', 'SQLite 关系型记录', '保存问题、回答与实际查询结果，支持重新打开对话'),
+        ('调用审计与执行记录', 'SQLite 审计记录及结构化 Trace', '记录调用身份、参数、结果摘要和执行状态'),
     ])
-    c += '<p>例如本体中的 <code>MonthlyPrices</code> 以 <code>storageTable → batch_study.market_price</code> 指向实际行情表。图中保留定义和引用，全量数值留在 ClickHouse；证券、配置、输入快照和运行编号把两层连接起来。本机使用嵌入式 ClickHouse，无需远程数据库服务。</p>'
-    c += '<h3>LLM 怎样获得因子本体：上下文与工具接口两路传入</h3>'
-    c += '<p>每轮创建量化 Runtime 时，QuantTools 用 RDFLib 读取 <code>outputs/batch_catalog.ttl</code>，解析两套实现配置及数据表引用。量化适配器从图中提取类型、属性和关系，再将已登记业务函数的参数定义合并到共享 SchemaRegistry。</p>'
-    c += '<ol class="steps"><li><b>组装本体上下文。</b>QuantContext（ContextBuilder 的量化适配）把对象定义、属性、关系、配置和数据引用整理为 JSON 文本；PromptBuilder 将它与角色、允许的函数和领域规则组合为 system 消息。</li><li><b>传入可调用的工具。</b>共享 create_tools 生成 object_query 和 call_function；LangChain 的 bind_tools 将工具名称、说明和 JSON 参数 schema 附到模型请求。call_function 的说明列出本轮登记的量化函数及参数。</li><li><b>通过本轮查询补充依据。</b>模型调用 get_factor_definition 等登记函数，取得公式、窗口、两套 C1、函数版本与快照引用。ToolNode 执行后将结构化结果作为 ToolMessage 加入 messages，再交给模型继续处理。</li></ol>'
-    c += '<p>所以，LLM 获得的是应用整理后传入的本体上下文，以及本轮工具查询返回的事实。这里没有把整份 TTL 或全量行情直接作为模型输入；OWL 推理和 SHACL 校验在离线建模流程执行，在线 Agent 使用已生成的目录。</p>'
+    c += '<p>本体描述“这些数据和方法是什么、如何关联”；ClickHouse 保存批量数值；研究记录保留采用的配置与输入版本。三者通过统一的对象和版本标识连接，便于比较结果并追溯依据。</p>'
+    c += '<h3>对话过程中如何应用本体</h3>'
+    c += '<p>每轮开始时，本体服务用 RDFLib 读取 OWL 模型及其 RDF 实例，解析两套实现配置与数据引用。服务从图中提取类型、属性和关系，并结合已登记业务函数的参数定义，组织模型能够使用的本体说明和工具接口。RDFLib 是读图与查询组件，OWL 则规定图中类、属性和公理的语义。</p>'
+    c += '<ol class="steps"><li><b>组装本体上下文。</b>QuantContext（ContextBuilder 的量化适配）把对象定义、属性、关系、配置和数据引用整理为 JSON 文本；PromptBuilder 将它与角色、允许的函数和领域规则组合为 system 消息。</li><li><b>传入可调用的工具。</b>工具注册组件生成 object_query 和 call_function；LangChain 的 bind_tools 将工具名称、说明和 JSON 参数 schema 附到模型请求。call_function 的说明列出本轮登记的量化函数及参数。</li><li><b>通过本轮查询补充依据。</b>模型调用 get_factor_definition 等登记函数，取得公式、窗口、两套 C1、函数版本与快照引用。ToolNode 执行后将结构化结果作为 ToolMessage 加入 messages，再交给模型继续处理。</li></ol>'
+    c += '<p>所以，LLM 获得的是应用整理后传入的本体上下文，以及本轮工具查询返回的事实。这里没有把整份 TTL 或全量行情直接作为模型输入；OWL 推理和 SHACL 校验在离线建模流程执行，在线 Agent 查询已建立的 OWL 本体定义及其 RDF 实例事实。</p>'
+    c += '<h4>OWL 在本例中实际做了什么</h4>'
+    c += '<p>建模与验证阶段使用 HermiT：根据“实现 RSTR”以及“RSTR 是价格指标”的事实，推出两套实现都属于 PriceImpl；沿组成关系和属性链推出其动量归属；对同一实现赋予两个明确不同的复权值时，检出逻辑不一致。删除显式复权字段时，OWL 仍可能一致，缺项由 SHACL 检出。第三章展示的就是这些实际运行结果。</p>'
+    c += '<p>当前在线对话查询已建立的本体定义、配置和实例事实，按登记的业务函数执行计算；每轮对话不重新运行完整 OWL 推理，也没有自动把全部 HermiT 推断结论发布到在线查询图。OWL 负责语义定义与建模验证，Agent 工具负责取得本轮依据和执行研究，两者的作用在这里明确区分。</p>'
     payload = {
         'messages（节选）': [
             {'role': 'system', 'content': '[本体对象、属性与关系] 类型/属性/关系定义；[目录中的配置与数据引用] 两套 C1、数据集及表引用；[业务规则] 先查口径、范围和事件再计算'},
@@ -143,6 +147,17 @@ def implementation(data):
                 'required': ['function_name', 'params']}}}],
     }
     c += '<details><summary>模型请求里如何携带本体与工具：结构示意</summary><p>以下省略完整上下文和其他工具，仅展示实际采用的 messages / tools 两个通道；不是原始 HTTP 请求日志。</p><pre><code>' + escape(json.dumps(payload, ensure_ascii=False, indent=2)) + '</code></pre></details>'
+    c += '<h3>AI 可调用的工具</h3>'
+    c += '<p>量化服务登记了六项业务工具能力，覆盖目录、口径、范围、事件、批量计算和单股追查。Agent 通过通用的 <code>call_function</code> 接口传入业务函数名和参数；另有 <code>object_query</code> 接口查询本体对象。因此，六项业务能力与模型侧的通用工具接口分属不同层次。</p>'
+    c += table(['业务工具', '回答的问题', '主要输入', '返回内容与作用'], [
+        ('list_factors', '有哪些可计算因子？', '无必填参数', '读取本体中登记的指标与实现；本例返回 RSTR 及两套实现'),
+        ('get_factor_definition', '这个因子按什么口径计算？', '指标标识', '返回含义、公式、13 点窗口、两套 C1、复权方式、函数版本和数据引用'),
+        ('get_research_scope', '在哪个股票池、哪个时段研究？', '股票池标识', '查询股票数、结果区间、预热输入区间、输入快照与可知时点'),
+        ('query_events', '输入窗口内有哪些需要处理的事件？', '起止日期；可选证券与可知时点', '按时间和证券查询分红数量、样本及处理规则；批量计算前检查全池输入区间'),
+        ('calculate_momentum', '实际重算并比较两套配置', '指标、股票池与结果起止日期', '核验本轮前置查询，重算并核对 28,800 条值，返回统计、比较指标和差异样本'),
+        ('inspect_stock_window', '某只股票的结果依据是什么？', '证券标识与观测日期', '按需返回该股票的 13 点价格窗口、分红、配置及结果，并重算核对'),
+    ])
+    c += '<p>业务工具的参数和用途由服务端登记，计算由已有 Python 函数执行。模型选择调用顺序、填写参数和解释返回；服务端检查允许的函数及研究范围。整个股票池的数据保留在数据层，模型取得本次问题所需的汇总或证据。</p>'
     c += '<h3>发起五年批量研究：从问题到实际重算</h3>'
     c += '<div class="callout"><b>研究员：</b>' + escape(record['question']) + '</div>'
     c += ui_shot('research', '图 6-1　发起五年批量研究：Agent 依次查询口径、范围和事件，再计算并比较两套配置。')
@@ -157,7 +172,7 @@ def implementation(data):
         (titles.get(t['tool'], t['tool']), t['tool'], details.get(t['tool'], '读取实际工具结果')) for t in record['tools']
     ])
     c += '<h4>一次函数调用，如何真正到达 ClickHouse</h4>'
-    c += '<p>模型调用 <code>call_function</code>，其中 <code>function_name</code> 为 <code>calculate_momentum</code>，<code>params</code> 指定 RSTR、ResearchPool 和结果日期。ToolNode 调用共享工具，OntologyRuntime 先做角色检查，再由 FunctionRegistry 分派到量化函数。函数依据目录定位数据表，通过 chDB 查询价格与分红；compute_values 再按配置调用 Python 的 <code>simple_momentum_v1(window, events, adjustment)</code>，完成窗口复权和动量计算。</p>'
+    c += '<p>模型调用 <code>call_function</code>，其中 <code>function_name</code> 为 <code>calculate_momentum</code>，<code>params</code> 指定 RSTR、ResearchPool 和结果日期。ToolNode 调用已注册工具，OntologyRuntime 先做角色检查，再由 FunctionRegistry 分派到量化函数。函数依据目录定位数据表，通过 chDB 查询价格与分红；compute_values 再按配置调用 Python 的 <code>simple_momentum_v1(window, events, adjustment)</code>，完成窗口复权和动量计算。</p>'
     c += '<p>三层各有职责：本体中的 SimpleMomentumTool 登记计算入口和数据依赖；Python 函数实现公式；Agent 的 call_function 暴露已注册业务能力。函数接口由开发者定义并注册，程序检查允许的入口与参数；模型负责选择和组织调用。</p>'
     calc = next(t['result'] for t in record['tools'] if t['tool'] == 'calculate_momentum')
     c += table(['实现', '股票数', '结果月份', '动量均值'], [
@@ -166,4 +181,4 @@ def implementation(data):
     c += '<p>量化入口要求模型每轮先调用工具；服务端另检查本轮是否取得口径、范围和全输入区间事件。重算与已保存结果一致后复用数值表汇总，避免每轮重复写入全量结果。模型接收汇总与少量差异样本，再形成解释；完整数值不进入对话上下文。</p>'
     c += '<details><summary>展开这次研究的真实 AI 回答</summary><pre data-ai-answer="' + escape(record['title']) + '"><code>' + escape(record['answer']) + '</code></pre></details>'
     c += '<p class="model-note">数据全部为模拟，RSTR 在本例中使用简化价格比；固定 M1 快照上的五年重算不等同于逐月恢复历史信息集的策略回测，动量均值也不等于组合收益。</p>'
-    return chapter('build', 6, 'AI 对话示例', '以五年批量研究串起共享 Agent、本体上下文、业务工具与 ClickHouse 数据层。', c)
+    return chapter('build', 6, 'AI 对话示例', '以五年批量研究串起 OWL 本体、Agent、业务工具与数据计算。', c)
