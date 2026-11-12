@@ -1,0 +1,45 @@
+{
+  "name": "白酒取数最小本体",
+  "source": "聚源 JY，只读下载到本地 data/jy_raw.json",
+  "objects": {
+    "Company": {"label": "上市公司", "key": "CompanyCode", "properties": {"SecuCode": "证券代码", "SecuAbbr": "证券简称"}, "source": "SecuMain"},
+    "Index": {"label": "指数", "key": "InnerCode", "instances": {"沪深300": {"code": "000300", "inner_code": 3145, "aliases": ["沪深300", "沪深 300", "HS300", "000300"]}}, "source": "SecuMain"},
+    "Industry": {"label": "行业", "standard": {"code": 38, "name": "申万行业分类（聚源标准 38）"}, "level": "三级", "instances": {"白酒": {"names": ["白酒", "白酒Ⅲ"], "aliases": ["白酒", "白酒股", "白酒行业"]}}, "source": "LC_ExgIndustry"},
+    "IncomeStatement": {"label": "利润表版本", "key": ["CompanyCode", "EndDate", "InfoPublDate", "IfMerged", "IfAdjusted"], "source": "LC_IncomeStatementAll"}
+  },
+  "relations": {
+    "member_of_index": {"label": "属于指数成分", "from": "Company", "to": "Index", "valid_from": "InDate", "valid_to": "OutDate", "source": "LC_IndexComponent"},
+    "classified_as": {"label": "属于行业", "from": "Company", "to": "Industry", "valid_from": "InfoPublDate", "valid_to": "CancelDate", "source": "LC_ExgIndustry"},
+    "reports": {"label": "披露利润表", "from": "Company", "to": "IncomeStatement", "published_at": "InfoPublDate"}
+  },
+  "metrics": {
+    "net_profit_parent": {
+      "label": "归母净利润",
+      "synonyms": ["净利润", "归母净利润", "归属于母公司股东的净利润", "归属母公司净利润"],
+      "field": "NPParentCompanyOwners",
+      "statement": {"field": "IfMerged", "value": 1, "label": "合并报表"},
+      "period": "年度累计（period_end 为 12-31）",
+      "version": "取 InfoPublDate <= as_of 的最新一版；同日有原始版和调整版时取调整版",
+      "unit": "亿元",
+      "default_for": "净利润"
+    },
+    "net_profit_incl_minority": {
+      "label": "净利润（含少数股东损益）",
+      "synonyms": ["含少数股东损益的净利润", "合并净利润总额"],
+      "field": "NetProfit",
+      "statement": {"field": "IfMerged", "value": 1, "label": "合并报表"},
+      "period": "年度累计（period_end 为 12-31）",
+      "version": "取 InfoPublDate <= as_of 的最新一版；同日有原始版和调整版时取调整版",
+      "unit": "亿元",
+      "note": "只有用户明确要求含少数股东损益时才使用"
+    }
+  },
+  "rules": [
+    "每次取数必须给出观察日 as_of：只能使用这一天及以前已经公开的信息。",
+    "指数成分和行业归属都是带有效期的关系，只取 as_of 当天有效的记录。",
+    "财报只取 as_of 以前已经披露的版本；没有披露就返回看不到，不用后来的版本替代。",
+    "“净利润”默认指合并报表归母净利润。",
+    "名称对应多个对象时返回候选，不替用户选择。",
+    "筛选交集和加总由程序完成，模型不自己算数。"
+  ]
+}

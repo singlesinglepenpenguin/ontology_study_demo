@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>投研本体入门</title>
+
+<style>
+/* Layout: 左侧目录画成一条路线，正文是沿路的十站，全文只用地图一个比喻。
+   地图图例：蓝 = 东西和确定性规则，紫 = 关系，琥珀 = 事件和 LLM，绿 = 人和操作，红 = 风险。
+   图表色：蓝 #1f77b4 / 红 #d62728，暗色下换成同色相的已校验色值。 */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --sunk:#eaeef6; --fg:#16203a; --muted:#5a6684; --line:#d5dbe8; --grid:#e6eaf2;
+  --obj:#2f55c8; --link:#7a4fd0; --act:#0f8a6c; --evt:#c27a0a; --risk:#c43d4b;
+  --obj-soft:#e3eafc; --evt-soft:#fbf0dc; --act-soft:#dcf3ec; --link-soft:#ece4fb; --risk-soft:#fbe3e6;
+  --evt-ink:#8a5600; --act-ink:#0a6b53; --risk-ink:#a52c3a;
+  --c-blue:#1f77b4; --c-red:#d62728; --c-grey:#a3aec3;
+  --code-bg:#0f1730; --code-fg:#d9e2ff;
+  --f-display:"Noto Serif SC","Songti SC",serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1222; --surface:#151c31; --sunk:#1b2440; --fg:#e4e9f7; --muted:#97a3c4; --line:#2a3555; --grid:#232d49;
+  --obj:#7d9cff; --link:#b597ff; --act:#46c9a3; --evt:#f0b041; --risk:#ff7a86;
+  --obj-soft:#1d2a55; --evt-soft:#3a2c10; --act-soft:#123a31; --link-soft:#2c2350; --risk-soft:#43202a;
+  --evt-ink:#f0b041; --act-ink:#46c9a3; --risk-ink:#ff8d97;
+  --c-blue:#4a97d2; --c-red:#e6554e; --c-grey:#5d6985;
+  --code-bg:#080c18; --code-fg:#d9e2ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1222; --surface:#151c31; --sunk:#1b2440; --fg:#e4e9f7; --muted:#97a3c4; --line:#2a3555; --grid:#232d49;
+  --obj:#7d9cff; --link:#b597ff; --act:#46c9a3; --evt:#f0b041; --risk:#ff7a86;
+  --obj-soft:#1d2a55; --evt-soft:#3a2c10; --act-soft:#123a31; --link-soft:#2c2350; --risk-soft:#43202a;
+  --evt-ink:#f0b041; --act-ink:#46c9a3; --risk-ink:#ff8d97;
+  --c-blue:#4a97d2; --c-red:#e6554e; --c-grey:#5d6985;
+  --code-bg:#080c18; --code-fg:#d9e2ff; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.85 var(--f-body);counter-reset:fig}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:var(--obj);text-underline-offset:2px;text-decoration-thickness:1px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.themebtn:focus-visible{outline:2px solid var(--obj);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:216px minmax(0,1fr);gap:44px;max-width:1260px;margin:0 auto;padding-inline:24px;padding-block:32px 80px}
+
+nav.toc{position:sticky;top:calc(24px + env(safe-area-inset-top,0px));align-self:start;font-size:13.5px;max-height:calc(100vh - 48px);overflow:auto}
+nav.toc .brand{font:900 18px/1.3 var(--f-display);margin-bottom:14px}
+nav.toc ol{list-style:none;margin:0;padding:0;position:relative}
+nav.toc ol::before{content:"";position:absolute;left:6px;top:12px;bottom:12px;width:2px;background:var(--line)}
+nav.toc li{position:relative;margin:0;padding-left:22px}
+nav.toc li::before{content:"";position:absolute;left:2px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--line);box-sizing:border-box}
+nav.toc li.done::before{background:var(--obj);border-color:var(--obj)}
+nav.toc li.here::before{background:var(--bg);border-color:var(--obj);box-shadow:0 0 0 3px var(--obj-soft)}
+nav.toc a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);text-decoration:none;line-height:1.5}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--sunk);color:var(--fg);outline:none}
+nav.toc li.here a{color:var(--fg);font-weight:600}
+.themebtn{font:600 12px var(--f-mono);background:var(--sunk);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;margin-top:16px}
+
+main{min-width:0}
+header.hero{padding-block:8px 20px}
+.eyebrow{font:600 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--obj)}
+h1{font:900 clamp(30px,4.4vw,46px)/1.18 var(--f-display);margin:10px 0 14px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--evt)}
+.lede{font-size:17px;color:var(--muted);max-width:68ch;margin:0}
+h2{font:900 26px/1.3 var(--f-display);margin:60px 0 14px;text-wrap:balance;scroll-margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+h2 .n{font:600 13px var(--f-mono);color:var(--muted);display:block;letter-spacing:.1em}
+h3{font:700 18px/1.45 var(--f-body);margin:34px 0 8px;scroll-margin-top:20px;text-wrap:balance}
+h4{font:700 15px/1.5 var(--f-body);margin:0}
+p,li{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{padding-left:1.3em;margin:0 0 12px}
+li{margin-bottom:5px}
+code{font:13px var(--f-mono);background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font-variant-ligatures:none;background:var(--code-bg);color:var(--code-fg);font:12.6px/1.6 var(--f-mono);padding:16px 18px;border-radius:10px;overflow-x:auto;margin:10px 0 18px}
+pre code{background:none;padding:0;color:inherit;font:inherit;overflow-wrap:normal}
+pre .c{color:#7f8db5} pre .k{color:#9db4ff} pre .s{color:#f2c27a}
+
+/* 证据标注 */
+.ev{display:inline-block;font:500 11px/1.5 var(--f-body);padding:0 6px;border-radius:4px;white-space:nowrap;vertical-align:1px;border:1px solid transparent}
+.ev-s{background:var(--obj-soft);color:var(--obj)}
+.ev-m{background:var(--sunk);color:var(--muted)}
+.ev-w{background:var(--evt-soft);color:var(--evt-ink)}
+.ev-i{background:transparent;color:var(--muted);border:1px dashed var(--muted)}
+.evkey{display:grid;gap:6px;font-size:13px;color:var(--muted);margin:16px 0 0;padding:12px 16px;background:var(--sunk);border-radius:10px}
+.evkey div{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.evkey b{color:var(--fg);font-weight:600;min-width:5.5em}
+.evkey p{margin:4px 0 0;max-width:none}
+
+/* 三问三答 */
+.ans{margin:22px 0 0;border-top:1px solid var(--line)}
+.ans>div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ans dt{font-weight:700;line-height:1.55}
+.ans dd{margin:0;max-width:74ch}
+
+/* 四张表闸门 */
+.q{font-weight:500;background:var(--sunk);padding:9px 14px;border-radius:8px;margin-bottom:12px}
+.q span{font:600 11px var(--f-mono);color:var(--muted);display:block;letter-spacing:.06em}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.gate{position:relative;min-width:0;border-top:2px solid var(--obj);padding-top:8px;font-size:13.5px;line-height:1.6}
+.gate:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:-1px;font:600 13px var(--f-mono);color:var(--muted);background:var(--surface);padding:0 1px;transform:translateY(-50%)}
+.gate .k{font:600 11px var(--f-mono);color:var(--obj);letter-spacing:.04em}
+.gate h4{margin:1px 0 4px}
+.gate p{margin:0 0 4px}
+.gate .fail{color:var(--risk-ink)}
+.gate-out{margin-top:12px;padding-top:9px;border-top:1px solid var(--line);font-size:13.5px}
+
+/* 表格 */
+.tbl{overflow-x:auto;margin:10px 0 20px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.62;font-variant-numeric:tabular-nums}
+.tbl table{min-width:var(--tmin,720px)}
+th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--sunk);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right}
+td.nw{white-space:nowrap}
+tr.hl td{background:var(--obj-soft)}
+.st{display:inline-block;font:500 11.5px/1.5 var(--f-body);padding:0 6px;border-radius:4px;white-space:nowrap}
+.st-good{background:var(--act-soft);color:var(--act-ink)}
+.st-mid{background:var(--obj-soft);color:var(--obj)}
+.st-low{background:var(--sunk);color:var(--muted)}
+.st-warn{background:var(--evt-soft);color:var(--evt-ink)}
+.st-bad{background:var(--risk-soft);color:var(--risk-ink)}
+
+/* 提示框 */
+.callout{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:13px 18px;margin:14px 0 20px}
+.callout.warn{border-color:var(--risk);background:var(--risk-soft)}
+.callout b.h{display:block;margin-bottom:3px}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.callout p,.callout li{max-width:none}
+
+/* 图 */
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0 22px;min-width:0}
+.fig .ttl{counter-increment:fig;font-weight:700;font-size:14.5px;line-height:1.5;margin-bottom:10px;display:block}
+.fig .ttl::before{content:"图 " counter(fig) "　";font:600 12px var(--f-mono);color:var(--muted)}
+.fig .cap{font-size:12.8px;line-height:1.65;color:var(--muted);margin:10px 0 0;max-width:none}
+.pair2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 22px}
+.pair2 .fig{margin:0}
+.svgbox{overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:block;width:12px;height:12px;border-radius:3px}
+.barset{display:grid;gap:8px;--lw:9.5em}
+.brow{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);gap:10px;align-items:center;font-size:13px;line-height:1.35}
+.brow .lab{min-width:0}
+.brow .lab small{display:block;color:var(--muted);font-size:11.5px}
+.brow:not(.ax):hover .lab{color:var(--obj)}
+.brow:focus-visible{outline:2px solid var(--obj);outline-offset:2px;border-radius:4px}
+.tracks{display:grid;gap:3px;min-width:0}
+.track{--sw:calc(100% - 4.4em);position:relative;display:flex;align-items:center;gap:6px;min-height:18px;min-width:0}
+.tk{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--grid)}
+.bar{position:relative;display:block;height:15px;border-radius:0 4px 4px 0;flex:none;min-width:2px;width:calc(var(--sw)*var(--v))}
+.stack{position:relative;display:flex;gap:2px;height:15px;flex:none;width:calc(var(--sw)*var(--v))}
+.stack .seg{display:block;height:100%;min-width:2px}
+.stack .seg:last-child{border-radius:0 4px 4px 0}
+.val{position:relative;font:500 12px var(--f-mono);color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+.val small{font:11.5px var(--f-body);color:var(--muted)}
+.ax .track{min-height:16px}
+.axt{position:absolute;top:0;transform:translateX(-50%);font:11px var(--f-mono);color:var(--muted)}
+.bg-blue{background:var(--c-blue)} .bg-red{background:var(--c-red)} .bg-grey{background:var(--c-grey)}
+.units{display:grid;grid-template-columns:repeat(30,minmax(0,14px));gap:2px;margin:4px 0 12px}
+.units i{display:block;aspect-ratio:1;border-radius:2px}
+.ulab{font-size:13px;margin:0 0 2px}
+.dt{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.dt summary{cursor:pointer;width:max-content;max-width:100%}
+.dt .tbl{margin:8px 0 0}
+.dt table{font-size:12.5px;color:var(--fg)}
+.sv{font-family:var(--f-body)}
+.sv text{fill:var(--fg);font-size:12px}
+.sv .m{fill:var(--muted);font-size:11.5px}
+.sv .mono{font-family:var(--f-mono)}
+.sv .b{font-weight:700}
+.sv .gl{stroke:var(--grid);stroke-width:1}
+.sv .lane{fill:var(--bg)}
+.sv .d-det{fill:var(--obj-soft);stroke:var(--obj)}
+.sv .d-llm{fill:var(--evt-soft);stroke:var(--evt)}
+.sv .d-hum{fill:var(--act-soft);stroke:var(--act)}
+.sv .d-neu{fill:var(--surface);stroke:var(--line)}
+.sv .ar{stroke:var(--muted);stroke-width:1.4;fill:none}
+.sv .arh{fill:var(--muted)}
+.sv .dashed{stroke-dasharray:4 4}
+.sv .ring{stroke:var(--surface);stroke-width:2}
+.sv .ln-blue{stroke:var(--c-blue);stroke-width:2;fill:none}
+.sv .ln-red{stroke:var(--c-red);stroke-width:2;fill:none}
+.sv .fl-blue{fill:var(--c-blue)} .sv .fl-red{fill:var(--c-red)}
+.sv .hit{fill:transparent}
+.tip{position:fixed;z-index:50;max-width:280px;background:var(--fg);color:var(--bg);font:12.5px/1.5 var(--f-body);padding:6px 10px;border-radius:6px;pointer-events:none;white-space:pre-line}
+
+/* 八步路线 */
+.route{list-style:none;padding:0;margin:14px 0 0;counter-reset:r;display:grid;gap:0}
+.route>li{counter-increment:r;max-width:none;margin:0;padding:15px 0 13px;border-top:1px solid var(--line)}
+.route .rh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.route .rh::before{content:counter(r);font:600 13px/22px var(--f-mono);width:24px;height:24px;border-radius:50%;background:var(--sunk);text-align:center;flex:none;color:var(--muted)}
+.route li.keep .rh::before{background:var(--act-soft);color:var(--act-ink)}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;font-size:13.8px;line-height:1.65}
+.rgrid>div{min-width:0}
+.rgrid .lb{display:block;font:600 11px var(--f-mono);letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.rgrid .lb.stop{color:var(--risk-ink)}
+.rgrid p{margin:0}
+.basis{font-size:12.5px;color:var(--muted);margin:8px 0 0;max-width:none}
+
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:12px}
+.read>div{min-width:0}
+.read ul{padding-left:1.1em;font-size:13.8px;line-height:1.62}
+.foot{margin-top:50px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.foot p{max-width:none}
+
+@media (max-width:1040px){.read{grid-template-columns:minmax(0,1fr)}.pair2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:8px;padding-inline:16px}
+  nav.toc{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:12px}
+  nav.toc>ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav.toc .sub{display:none}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gate:not(:last-child)::after{display:none}
+  .rgrid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .ans>div{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:minmax(0,1fr)}
+  .barset{--lw:6.6em}
+  .fig{padding:13px 12px}
+  h2{font-size:23px}
+}
+
+/* 教学部件 */
+.remember{margin:22px 0 4px;padding-top:12px;border-top:1px dashed var(--line);font-weight:500;max-width:74ch}
+.remember span{display:block;font:600 11px var(--f-mono);letter-spacing:.06em;color:var(--obj);margin-bottom:1px}
+.oneline{margin:22px 0 0;border-top:1px solid var(--line)}
+.oneline>div{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:18px;padding:11px 0;border-bottom:1px solid var(--line)}
+.oneline dt{font-weight:700}
+.oneline dd{margin:0;max-width:74ch}
+.guide{font-size:14px;color:var(--muted);margin:14px 0 0;max-width:none}
+.sent{font-size:16.5px;line-height:2.1;background:var(--sunk);padding:11px 16px;border-radius:10px;margin:12px 0 6px;max-width:none}
+.tk-cls,.tk-ind,.tk-pro,.tk-rel,.tk-ax{padding:1px 5px;border-radius:4px;font-weight:500}
+.tk-cls{background:var(--obj-soft);color:var(--obj)}
+.tk-ind{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--obj)}
+.tk-pro{background:var(--act-soft);color:var(--act-ink)}
+.tk-rel{background:var(--link-soft);color:var(--link)}
+.tk-ax{background:var(--risk-soft);color:var(--risk-ink)}
+.tklegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chain .c{background:var(--obj-soft);border-radius:8px;padding:5px 11px;line-height:1.4;min-width:0}
+.chain .c b{display:block;font-weight:700;font-size:14.5px}
+.chain .c small{font:11.5px var(--f-mono);color:var(--muted)}
+.chain .is{font-size:12px;color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px}
+.fstep{background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;min-width:0}
+.fstep b{display:block;font-size:13.5px}
+.who{display:inline-block;font:500 11px/1.5 var(--f-body);padding:0 5px;border-radius:4px;margin-top:3px}
+.who-code{background:var(--obj-soft);color:var(--obj)}
+.who-llm{background:var(--evt-soft);color:var(--evt-ink)}
+.who-man{background:var(--act-soft);color:var(--act-ink)}
+.sv .d-lnk{fill:var(--link-soft);stroke:var(--link)}
+/* 沙盘 */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.seg-l{font-size:12.5px;color:var(--muted);margin-right:2px}
+.seg button{font:500 13px/1.5 var(--f-body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 11px;cursor:pointer}
+.seg button:hover{border-color:var(--obj)}
+.seg button:focus-visible{outline:2px solid var(--obj);outline-offset:2px}
+.seg button[aria-pressed="true"]{background:var(--obj);border-color:var(--obj);color:var(--surface)}
+.sand{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+#sandout{background:var(--sunk);border-radius:10px;padding:12px 14px;font-size:13.6px;line-height:1.6;min-width:0}
+#sandout .big{font:700 26px/1.2 var(--f-body);display:block;margin:1px 0 8px}
+#sandout .lb{font-size:12.5px;color:var(--muted)}
+#sandout ul{list-style:none;padding:0;margin:0 0 8px}
+#sandout li{padding:5px 0;border-top:1px solid var(--line);max-width:none;margin:0}
+#sandout li small{display:block;color:var(--muted);font-size:12px}
+#sandout .warn{color:var(--risk-ink);font-weight:500;margin:6px 0 0}
+#sandout p{margin:6px 0 0;max-width:none}
+.sn rect{stroke-width:1.5}
+.sn .nm{font:700 13px var(--f-body);fill:var(--fg)}
+.sn .sb{font:11.5px var(--f-body);fill:var(--muted)}
+.sl{font:11px var(--f-body);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+/* 投资地图 */
+.graphwrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+#nodeinfo{background:var(--sunk);border-radius:10px;padding:12px 14px;font-size:13.6px;line-height:1.65;min-width:0}
+#nodeinfo h4{margin:0 0 6px;font-size:16px}
+#nodeinfo dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+#nodeinfo dt{color:var(--muted);font-size:12.5px;padding-top:1px}
+#nodeinfo dd{margin:0}
+g.gn{cursor:pointer}
+g.gn:focus{outline:none}
+g.gn:focus-visible circle,g.gn:hover circle{stroke-width:3}
+g.gn.sel circle{stroke-width:4}
+/* 词汇表 */
+.gloss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:10px 0 0}
+.gloss>div{padding:8px 0;border-top:1px solid var(--line);min-width:0}
+.gloss dt{font-weight:700;font-size:14px}
+.gloss dd{margin:0;font-size:13.8px;line-height:1.65;color:var(--muted)}
+details.tech{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 16px}
+details.tech summary{cursor:pointer;font-weight:700}
+details.tech>p:first-of-type{margin-top:10px}
+.stoplist{list-style:none;padding:0;margin:10px 0 0;counter-reset:r}
+.stoplist li{counter-increment:r;display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);max-width:none;margin:0;font-size:14.6px;line-height:1.65}
+.stoplist li::before{content:counter(r);font:600 12px/24px var(--f-mono);width:24px;height:24px;border-radius:50%;background:var(--sunk);text-align:center;color:var(--muted)}
+.stoplist li.keep::before{background:var(--act-soft);color:var(--act-ink)}
+.stoplist .stop{color:var(--muted)}
+.stoplist .stop b{color:var(--risk-ink);font-weight:600}
+/* Palantir Ontology 官方网页：全站统一的重点标记，用墨色反白，不占用图例里的五种语义色 */
+a.pl{background:var(--fg);color:var(--surface);font-weight:600;text-decoration:none;padding:1px 6px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+a.pl:hover,a.pl:focus-visible{background:var(--obj);color:var(--surface)}
+.plbox{border:2px solid var(--fg);border-radius:12px;background:var(--surface);padding:6px 18px 8px;margin:22px 0}
+.plbox h3{margin:10px 0 4px}
+.plbox p{max-width:none;font-size:14.4px}
+.plbox .tbl{border:0;margin:0;background:transparent}
+.plbox td:first-child{width:38%}
+.narrow-only{display:none}
+@media (max-width:640px){
+  .wide-only{display:none}
+  .narrow-only{display:block}
+  .flow.narrow-only{display:grid}
+  #og{min-width:0!important}
+  #og text{font-size:20px!important}
+  #og .sl{font-size:16px!important}
+  .sv.big-m text{font-size:17px}
+}
+@media (max-width:1040px){.sand,.graphwrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){nav.toc ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav.toc ol::before{display:none}nav.toc li{padding-left:18px}.oneline>div{grid-template-columns:minmax(0,1fr);gap:2px}.gloss{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.plbox{padding-inline:12px}.plbox td:first-child{width:46%}.stoplist li{grid-template-columns:26px minmax(0,1fr)}.stoplist .stop{grid-column:2}}
+/* 分享版：投屏排版，正文加宽，目录固定在左侧 */
+body{font-size:17px}
+.wrap{grid-template-columns:272px minmax(0,1fr);gap:56px;max-width:1640px;padding-inline:40px}
+nav.toc{font-size:15px;top:28px;max-height:calc(100vh - 56px);padding-right:8px;border-right:1px solid var(--line)}
+nav.toc .brand{font-size:21px;margin-bottom:6px}
+nav.toc .sub{font-size:12.5px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+nav.toc li{padding-left:24px}
+nav.toc a{padding:7px 10px;line-height:1.45;display:flex;gap:10px;align-items:baseline}
+nav.toc li::before{top:13px}
+nav.toc .tn{font:600 12px var(--f-mono);color:var(--obj);min-width:2.6em;flex:none}
+main{max-width:1000px}
+p,li,.remember,.oneline dd,.ans dd,.qa dd{max-width:none}
+h2{font-size:30px}
+h3{font-size:20px}
+.lede{font-size:18.5px;max-width:none}
+table{font-size:14.6px}
+.fig .cap{font-size:13.5px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 16px}
+.three>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.7;min-width:0}
+.three b{display:block;font-size:16px;margin-bottom:2px}
+.rung{display:block;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--obj);border-radius:12px;padding:18px 22px;margin:16px 0}
+.rung.t2{border-left-color:var(--link)} .rung.t3{border-left-color:var(--act)}
+.rung .k{font:600 12px var(--f-mono);letter-spacing:.06em;color:var(--muted)}
+.rung h4{font-size:19px;margin:2px 0 10px}
+.rung dl{margin:0 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.rung dt{font:600 12.5px var(--f-body);color:var(--muted)}
+.rung dd{margin:0;font-size:15.5px;line-height:1.7}
+.rung .code{min-width:0}
+.rung .code .lb{font:600 12px var(--f-body);color:var(--muted);display:block;margin:0 0 4px}
+.rung pre,.pre2 pre,main pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.rung pre{font-size:13.5px;margin:0 0 14px}
+nav.toc{font-size:16px}
+.qa{margin:12px 0 0;border-top:1px solid var(--line)}
+.qa>div{padding:12px 0;border-bottom:1px solid var(--line)}
+.qa dt{font-weight:700;margin-bottom:3px}
+.qa dd{margin:0}
+.pre2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:10px 0 6px}
+.pre2>div{min-width:0}
+.pre2 .lb{font:600 12.5px var(--f-body);color:var(--muted);display:block;margin-bottom:4px}
+.pre2 pre{margin:0;font-size:13px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0 18px}
+.vs>div{border:1px solid var(--line);border-radius:10px;padding:14px 18px;background:var(--surface);min-width:0;font-size:15.5px;line-height:1.75}
+.vs>div.ok{border-color:var(--act);background:var(--act-soft)}
+.vs>div.bad{border-color:var(--risk);background:var(--risk-soft)}
+.vs b.h{display:block;margin-bottom:4px}
+.steps4{counter-reset:s}
+details.appx{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 18px}
+details.appx>summary{cursor:pointer;font:700 17px/1.5 var(--f-body)}
+details.appx[open]>summary{margin-bottom:6px}
+details.appx h3:first-of-type{margin-top:14px}
+@media (max-width:1180px){.rung dl,.pre2,.vs{grid-template-columns:minmax(0,1fr)}.wrap{gap:36px;padding-inline:24px;grid-template-columns:232px minmax(0,1fr)}}
+@media (max-width:900px){.three{grid-template-columns:minmax(0,1fr)}.wrap{grid-template-columns:minmax(0,1fr);padding-inline:16px}nav.toc{border-right:0}nav.toc .sub{display:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav class="toc" aria-label="目录">
+  <div class="brand">投研本体入门</div>
+  <p class="sub">让 AI 按业务规则工作</p>
+  <ol>
+    <li><a href="#why"><span class="tn">引言</span><span>AI 为何难以进入生产</span></a></li>
+    <li><a href="#what"><span class="tn">01</span><span>本体的定义与要素</span></a></li>
+    <li><a href="#op"><span class="tn">02</span><span>从语义到行动</span></a></li>
+    <li><a href="#pit"><span class="tn">03</span><span>时点一致性与前视偏差</span></a></li>
+    <li><a href="#demo"><span class="tn">04</span><span>案例实测：白酒股取数</span></a></li>
+    <li><a href="#land"><span class="tn">05</span><span>本体怎么落地</span></a></li>
+    <li><a href="#end"><span class="tn">结语</span><span>三句话总结</span></a></li>
+    <li><a href="#qa"><span class="tn">FAQ</span><span>常见问题</span></a></li>
+    <li><a href="#appendix"><span class="tn">附录</span><span>延伸材料</span></a></li>
+  </ol>
+  <button class="themebtn" id="themeBtn" type="button">切换深/浅色</button>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">投研本体入门</div>
+  <h1>本体：让 AI 按<em>业务规则</em>工作</h1>
+  <p class="lede">AI 让个人效率提升很多，放进团队和公司的生产流程却常常用不起来。一个主要原因是它不认识具体的业务：哪个代码对应哪家公司，净利润按什么口径取，某条信息当时是否已经公开，谁有权修改什么。本体是一种方法，把这些写成 AI 和程序都能读的定义。</p>
+</header>
+<dl class="oneline">
+  <div><dt>本体是什么</dt><dd>一张业务地图：有什么东西、怎么连、用什么口径、守什么规矩，写成程序能读的形式。</dd></div>
+  <div><dt>量化里解决什么</dt><dd>最典型的是时点。每条事实都带时间，人做回测和 Agent 复盘都只能看到当时已经公开的信息。</dd></div>
+  <div><dt>怎么落地</dt><dd>它是方法，不是要采购的产品。从团队常问的问题出发，拆出对象、关系和口径，对上现有数据，再用问题集验收。</dd></div>
+</dl>
+<p class="guide">文中标记：<span class="ev ev-w">厂商自述</span> 数字来自有商业利益的一方；<span class="ev ev-w">作者自测</span> 作者自己跑的实测；<span class="ev ev-m">预印本</span> 论文尚未经同行评审；<span class="ev ev-i">本文判断</span> 是我们的看法，不是引用。事实核实截至 2026 年 11 月。</p>
+
+<h2 id="why"><span class="n">引言</span>AI 为何难以进入生产</h2>
+<p>过去一年，研究员用 AI 写代码、读研报、整理纪要，个人效率提升很明显。放到团队和公司层面，提升往往不大。不少公司已经开始压缩 AI 预算，因为投入之后，整体效率没有明显变化。</p>
+<p>原因之一是：AI 很聪明，但不认识具体的业务。问它“苹果今天涨了多少”，它大多数时候回答苹果公司的股价，偶尔回答苹果期货，甚至 iPhone 的价格。到了投研场景，这类问题更多：</p>
+<ul>
+<li>茅台、贵州茅台、600519、600519.SH 是不是同一个东西？有 A 股和 H 股的公司要不要分开？</li>
+<li>“净利润”指归母还是含少数股东损益？单季还是累计？首次披露的版本还是后来修订的版本？</li>
+<li>回测 2023 年，能不能用 2024 年才披露的供应商关系？</li>
+</ul>
+<p>这些规矩资深研究员心里有数，但一般没有写成程序能读的规则。AI 不知道这些规矩，就容易按推测作答。</p>
+<h3>Palantir 做对了什么</h3>
+<p>本体这个词近来被频繁提起，很大程度上是因为 Palantir。它的核心产品叫 <a class="pl" href="https://www.palantir.com/platforms/ontology/" target="_blank" rel="noopener">Ontology</a>。在大模型出现以前，它已经为政府、国防和企业客户做了一件事：把业务写成<b>对象、关系和动作</b>。比如有哪些设备，分别属于哪个单位，谁有权调度，调度以后要记录什么。大模型出现以后，Agent 可以按这套定义工作，比较快地接入客户的真实流程。</p>
+<p>因此，这里所说的本体<b>不是某个软件功能，而是一种方法</b>：先把业务写清楚，再让 AI 进来工作。具体写成什么形式，取决于业务规模，见 05 节。</p>
+<p class="remember"><span>要点</span>AI 难以进入生产，很多时候是因为它不知道业务规则。本体就是把规则写下来。</p>
+
+<h2 id="what"><span class="n">01</span>本体的定义与要素：一张人和机器共用的业务地图</h2>
+<h3>从一个问题说起</h3>
+<p>早上传来消息：一家手机大厂要砍单三成。基金经理问：组合里谁受影响？</p>
+<p>资深研究员几分钟就能回答：这家手机厂有哪几家核心供应商，谁的收入最依赖它，组合里持有哪几只。新人要翻年报里的前五大客户，搜研报，再和持仓表一只只对，一下午过去了，还可能漏掉一家。两个人看到的数据一样，差别是资深研究员脑子里有一张<b>地图</b>。新人卡住的地方可以归成两类：</p>
+<div class="tbl" style="--tmin:600px"><table>
+<thead><tr><th>问题</th><th>具体是什么</th><th>后果</th></tr></thead>
+<tbody>
+<tr><td class="nw"><b>东西没连起来</b></td><td>客户关系在年报里，持仓在组合系统里，公告在另一个库里。每个系统都没错，但没有一处写着“乙声学向甲手机供货，占乙收入 40%”。</td><td>每次都要人工重新拼，拼得好不好取决于谁来拼。</td></tr>
+<tr><td class="nw"><b>含义没写下来</b></td><td>同一个东西有多种写法：茅台、600519.SH。同一个词有多种口径，比如净利润可以是归母或合并、单季或累计、首版或修订版。</td><td>几个人取同一个数，结果都不一样。查询都能跑通，也没人报错。</td></tr>
+</tbody></table></div>
+<p>本体要做的就是这两件事：<b>把东西连起来，把含义写下来，并且写成程序也能读的形式。</b></p>
+<h3>地图上有五种东西</h3>
+<div class="tbl" style="--tmin:560px"><table>
+<thead><tr><th>地图上</th><th>本体里的说法</th><th>投研里的例子</th></tr></thead>
+<tbody>
+<tr><td>地点的种类，比如车站、学校</td><td class="nw">类（Class）</td><td>公司、证券、基金、分析师、事件</td></tr>
+<tr><td>一个具体的地点</td><td class="nw">个体（Individual）</td><td>贵州茅台、沪深300、某次业绩预告</td></tr>
+<tr><td>地点身上的信息</td><td class="nw">属性（Property）</td><td>总市值、申万行业、上市日</td></tr>
+<tr><td>连接地点的道路</td><td class="nw">关系（也算一种 Property）</td><td>供应给、持有、发行、覆盖</td></tr>
+<tr><td>交通规则</td><td class="nw">规则（Axiom，也叫公理）</td><td>每只股票必须属于一家公司；供应关系的两端都必须是公司</td></tr>
+</tbody></table></div>
+<p>用一句话把它们都用上：</p>
+<p class="sent"><span class="tk-ind">贵州茅台</span> 是一家 <span class="tk-cls">上市公司</span>，<span class="tk-pro">上市日</span>是 2001-08-27，它<span class="tk-rel">发行</span>了 <span class="tk-ind">贵州茅台 A 股</span>。规则：<span class="tk-ax">每只股票必须属于一家公司</span>。</p>
+<p class="tklegend"><span class="tk-cls">类</span><span class="tk-ind">个体</span><span class="tk-pro">属性</span><span class="tk-rel">关系</span><span class="tk-ax">规则</span></p>
+<p>五个词的含义：有什么东西（类），具体是哪一个（个体），身上有什么信息（属性），和谁相连（关系），哪些写法合法（规则）。</p>
+<h3>它和数据字典、知识图谱有什么区别</h3>
+<div class="tbl" style="--tmin:680px"><table>
+<thead><tr><th>词</th><th>写给谁</th><th>回答什么</th><th>例子</th></tr></thead>
+<tbody>
+<tr><td class="nw">数据库</td><td class="nw">程序</td><td>存了哪些数字</td><td>聚源的利润表</td></tr>
+<tr><td class="nw">数据字典</td><td class="nw">人</td><td>这个字段什么意思</td><td><code>NPParentCompanyOwners</code> 是归母净利润</td></tr>
+<tr><td class="nw">语义层</td><td class="nw">程序</td><td>这个指标怎么算</td><td>归母净利润取合并报表、累计口径，按披露日取版本</td></tr>
+<tr class="hl"><td class="nw">本体</td><td class="nw">人和程序</td><td>有什么、怎么连、守什么规矩</td><td>包含上面这些，另外写明“公司发行证券”“供应关系两端必须是公司”</td></tr>
+<tr><td class="nw">知识图谱</td><td class="nw">人和程序</td><td>具体有哪些事实</td><td>“乙声学供应给甲手机，2022 年 4 月披露”</td></tr>
+</tbody></table></div>
+<p>简单区分：数据字典是写给人看的说明；本体是写给程序用的规则，比数据字典多了关系和约束；知识图谱是按本体填进去的具体事实。本体像地图的图例，知识图谱像按图例画好的地图。这些用普通数据库和代码也能实现，本体的价值不在新名字，而在于<b>规矩只写一次，所有人、所有程序共用</b>。</p>
+<h3>金融业已有的公共本体：FIBO</h3>
+<p>2008 年金融危机时，监管发现各家机构对同一种合同、同一个交易对手叫法不同，风险数据汇总不起来。后来行业一起编了一套共同定义，叫 FIBO（金融业务本体），免费公开。看它怎么定义普通股：</p>
+<figure class="fig">
+  <figcaption class="ttl">普通股的“家谱”</figcaption>
+  <div class="chain">
+    <div class="c"><b>普通股</b><small>CommonShare</small></div><span class="is">是一种</span>
+    <div class="c"><b>股份</b><small>Share</small></div><span class="is">是一种</span>
+    <div class="c"><b>权益工具</b><small>EquityInstrument</small></div><span class="is">是一种</span>
+    <div class="c"><b>证券</b><small>Security</small></div><span class="is">是一种</span>
+    <div class="c"><b>金融工具</b><small>FinancialInstrument</small></div><span class="is">是一种</span>
+    <div class="c"><b>书面合同</b><small>WrittenContract</small></div>
+  </div>
+  <p class="cap">原文定义举例：证券是 “financial instrument that can be bought or sold”，可以买卖的金融工具。来源：<a href="https://spec.edmcouncil.org/fibo/ontology/SEC/Equities/EquityInstruments/CommonShare" target="_blank" rel="noopener">FIBO 2026Q3 中的 CommonShare</a>。</p>
+</figure>
+<p>它的好处是继承。上层规定了金融工具要有发行人和计价货币，下层的普通股就不用重复写。投研团队可以把 FIBO 当参考书，给概念下定义时查一查。它不含 A 股数据，也不需要整套搬进自己的系统。</p>
+<h3>写下来以后，程序能多做什么</h3>
+<div class="three">
+<div><b>查错</b>如果抽取时把“研发部”填成供应商，规则会直接报错，不用等到回测才发现。</div>
+<div><b>推理</b>甲控股乙、乙控股丙，可以推出甲间接控制丙。这条事实不需要人手写。</div>
+<div><b>顺着关系查</b>从手机厂出发，走一步是供应商，走两步是供应商的供应商，再和持仓对上。03 节的例子就是这样查的。</div>
+</div>
+<details class="tech"><summary>学术定义</summary>
+<p>常引用的是 <a href="https://doi.org/10.1006/knac.1993.1008" target="_blank" rel="noopener">Gruber（1993）</a>和 <a href="https://doi.org/10.1016/S0169-023X%2897%2900056-6" target="_blank" rel="noopener">Studer 等（1998）</a>：本体是“对共享概念化的形式化、明确的规范说明”。拆开是四个要求：挑出重要的概念（概念化）；写明白（明确）；机器能读（形式化），一份 Word 文档不算；团队认可（共享），不是某个系统的私有约定。</p>
+</details>
+<p class="remember"><span>要点</span>本体写的是有什么、怎么连、用什么口径、守什么规矩，而且写成程序能读的形式。</p>
+
+<h2 id="op"><span class="n">02</span>从语义到行动：Palantir 的操作化本体</h2>
+<p>前面讲的都是<b>名词</b>，也就是业务里有什么。只有名词时，AI 能查、能回答，但还不能操作。Palantir 多做了一步，把<b>动词</b>也写进本体：能做什么操作，谁能做，做完以后记下什么。</p>
+<div class="tbl" style="--tmin:600px"><table>
+<thead><tr><th>层</th><th>回答什么</th><th>投研例子</th></tr></thead>
+<tbody>
+<tr><td class="nw">语义层（名词）</td><td>有什么</td><td>公司、证券、因子、事件，以及它们之间的关系</td></tr>
+<tr class="hl"><td class="nw">动能层（动词）</td><td>能做什么，谁能做，做完怎么记</td><td>研究员提交因子入库，组合经理批准后才能进模型；Agent 只能提议，不能批准</td></tr>
+<tr><td class="nw">动态层（推演）</td><td>如果这样做会怎样</td><td>假设某家供应商停产，组合暴露会变化多少</td></tr>
+</tbody></table></div>
+<p>重点是中间这一层。如果“批准”和“否决”都是有记录的操作，半年以后就能复盘：哪些被人工否决的信号后来赚了钱？很多团队缺的正是这份决策记录。对 Agent 来说，动词层也划定了权限边界：没有写进去的操作，它就做不了。</p>
+<p class="guide" style="margin-bottom:14px">三层的说法来自 Palantir <a class="pl" href="https://www.palantir.com/platforms/foundry/" target="_blank" rel="noopener">产品页</a>的 “semantic, kinetic, and dynamic elements”。官方文档详细讲的是前两层；把动态层理解为情景推演，是本文的解读 <span class="ev ev-i">本文判断</span>。</p>
+<figure class="fig">
+  <figcaption class="ttl">本体在哪一层：夹在数据和应用之间</figcaption>
+  <div class="svgbox wide-only"><svg class="sv" viewBox="0 0 1000 262" style="min-width:760px" role="img" aria-label="本体位于数据和应用之间：数据源经清洗进入本体，应用和 AI 建在本体之上，决策再写回本体"><defs><marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arh" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="d-neu" x="0" y="20" width="190" height="196" rx="7"/><text class="b" x="95.0" y="83.6" text-anchor="middle" style="font-size:12px">数据源</text><text x="95.0" y="99.1" text-anchor="middle" style="font-size:12px">行情</text><text x="95.0" y="114.6" text-anchor="middle" style="font-size:12px">财报、公告</text><text x="95.0" y="130.1" text-anchor="middle" style="font-size:12px">研报、新闻</text><text x="95.0" y="145.6" text-anchor="middle" style="font-size:12px">供应链、股东</text><text x="95.0" y="161.1" text-anchor="middle" style="font-size:12px">交易和持仓</text><rect class="d-det" x="290" y="4" width="330" height="224" rx="10"/><text class="b" x="455" y="26" text-anchor="middle">本体</text><rect class="d-neu" x="310" y="38" width="290" height="54" rx="7"/><text class="b" x="455.0" y="61.6" text-anchor="middle" style="font-size:12px">语义：有什么</text><text x="455.0" y="77.1" text-anchor="middle" style="font-size:12px">公司、证券、事件和它们的关系</text><rect class="d-neu" x="310" y="100" width="290" height="54" rx="7"/><text class="b" x="455.0" y="123.6" text-anchor="middle" style="font-size:12px">动能：能做什么</text><text x="455.0" y="139.1" text-anchor="middle" style="font-size:12px">确认事件、批准调仓，每步留记录</text><rect class="d-neu" x="310" y="162" width="290" height="54" rx="7"/><text class="b" x="455.0" y="185.6" text-anchor="middle" style="font-size:12px">动态：会怎样</text><text x="455.0" y="201.1" text-anchor="middle" style="font-size:12px">冲击传导、情景推演</text><rect class="d-neu" x="722" y="20" width="278" height="90" rx="7"/><text class="b" x="861.0" y="61.6" text-anchor="middle" style="font-size:12px">应用</text><text x="861.0" y="77.1" text-anchor="middle" style="font-size:12px">看板、研究笔记、回测</text><rect class="d-neu" x="722" y="126" width="278" height="90" rx="7"/><text class="b" x="861.0" y="167.6" text-anchor="middle" style="font-size:12px">AI 与自动化</text><text x="861.0" y="183.1" text-anchor="middle" style="font-size:12px">大模型、Agent、规则触发</text><path class="ar" d="M190,118 L288,118" marker-end="url(#arp)"/><text class="m" x="239" y="108" text-anchor="middle">清洗合并</text><path class="ar" d="M620,65 L720,65" marker-end="url(#arp)"/><path class="ar" d="M620,171 L720,171" marker-end="url(#arp)"/><path class="ar dashed" d="M861,216 L861,248 L455,248 L455,230" marker-end="url(#arp)"/><text class="m" x="660" y="242" text-anchor="middle">决策作为操作写回，下一轮分析读到的是更新后的世界</text></svg></div><div class="flow narrow-only"><div class="fstep"><b>1 数据源</b>行情、财报公告、研报新闻、供应链股东、交易持仓</div><div class="fstep"><b>2 清洗合并</b>统一落库</div><div class="fstep"><b>3 本体</b>语义：有什么。动能：能做什么。动态：会怎样</div><div class="fstep"><b>4 应用和 AI</b>看板、回测、大模型、规则触发</div><div class="fstep"><b>5 写回本体</b>决策作为操作写回，下一轮读到更新后的世界</div></div>
+  <p class="cap">关键是最后的写回：应用和 AI 的决策会写回本体，地图是活的，会随决策更新。</p>
+</figure>
+<p class="remember"><span>要点</span>名词告诉 AI 业务里有什么。动词规定 AI 能做什么，做完留下什么记录。</p>
+
+<h2 id="pit"><span class="n">03</span>时点一致性与前视偏差</h2>
+<p>本体对量化研究最直接的价值是<b>时点</b>，英文叫 point-in-time，简称 PIT。量化研究里很常见、也很隐蔽的一个错误叫<b>前视偏差</b>：做历史研究时，用了那个时点还不知道的信息。</p>
+<p>回到前文的砍单问题。下面是一个虚构的小世界：先选一个决策日期，看组合里谁受影响；再切到“今天的地图”，看结果怎么变。</p>
+<figure class="fig" id="sandfig">
+  <figcaption class="ttl">假设这一天传来消息：甲手机砍单 30%，组合里谁受影响？</figcaption>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="决策日期"><span class="seg-l">决策日期</span>
+      <button type="button" id="d1" data-d="2023-12-29" aria-pressed="true">2023 年底</button>
+      <button type="button" id="d2" data-d="2024-05-31" aria-pressed="false">2024 年 5 月底</button>
+      <button type="button" id="d3" data-d="2024-09-30" aria-pressed="false">2024 年 9 月底</button>
+    </div>
+    <div class="seg" role="group" aria-label="用哪张地图"><span class="seg-l">用哪张地图</span>
+      <button type="button" id="m1" data-m="asof" aria-pressed="true">当时的地图</button>
+      <button type="button" id="m2" data-m="today" aria-pressed="false">今天的地图</button>
+    </div>
+  </div>
+  <div class="sand">
+    <div class="svgbox"><svg class="sv" id="sandmap" viewBox="0 0 600 306" style="min-width:520px" role="img" aria-label="虚构的供应关系地图，随决策日期和地图选择变化"></svg></div>
+    <div id="sandout" aria-live="polite"></div>
+  </div>
+  <p class="cap">全部为虚构数据，只用来说明逻辑。收入影响 = 砍单幅度 × 沿途各级收入占比。这里假设已知的最新信息截至 2024 年 9 月底，“今天的地图”就是那时的版本。</p>
+</figure>
+<h3>这个例子说明什么</h3>
+<p>站在 2023 年底，用当时已经披露的关系，受影响的是乙声学和己光学，持仓合计 9%。日期不变，只把地图换成今天的版本，结果变成 15%。错误同时出现在两个方向：</p>
+<ul>
+<li><b>多算：</b>丙结构件和丁材料的供货关系 2024 年才披露，2023 年底的人还不知道。</li>
+<li><b>漏算：</b>己光学 2024 年 4 月停止供货，今天的地图里已经没有它；可是在 2023 年底，它确实还是供应商。</li>
+</ul>
+<p>多算会让回测看起来比实盘准，漏算会让当时真实存在的风险被漏掉。这两种错误都不会触发报错，算出来的数字也很精确。另外，9% 和 15% 是受影响股票在组合里的权重合计，不代表组合会跌这么多。</p>
+<p>本体的解决办法不靠研究员每次提醒自己，而是把时间写进结构里：<b>每条关系都记录生效、失效和披露日期；每次取数都要说明“站在哪一天看”；程序只返回那一天以前已经披露的事实。</b>本体规定“事实必须带时间”，运行层负责执行这条规定。这样，人写的回测和 Agent 跑的复盘遵守同一套规则。</p>
+<h3>不只是关系，所有事实都有时间</h3>
+<p>一条消息至少有四个时间：现实发生、公告发布、系统拿到、最早可以交易。如果把晚上才发布的公告算到当天收盘价上，回测收益就会被高估。</p>
+<figure class="fig">
+  <figcaption class="ttl">同一条业绩预告的四个时间</figcaption>
+  <div class="svgbox wide-only"><svg class="sv" viewBox="0 40 760 142" role="img" aria-label="同一条业绩预告的四个时间：业绩发生、公告发布、系统入库、下一交易日才能交易"><line x1="24" y1="100" x2="736" y2="100" style="stroke:var(--line);stroke-width:2"/><circle cx="84" cy="100" r="6" style="fill:var(--evt);stroke:var(--surface);stroke-width:2"/><text class="b" x="84" y="60" text-anchor="middle">现实发生</text><text class="m mono" x="84" y="80" text-anchor="middle">2025-12-31</text><text class="m" x="84" y="128" text-anchor="middle">报告期结束，业绩已成事实</text><circle cx="316" cy="100" r="6" style="fill:var(--evt);stroke:var(--surface);stroke-width:2"/><text class="b" x="316" y="60" text-anchor="middle">公告发布</text><text class="m mono" x="316" y="80" text-anchor="middle">2026-01-30 18:30</text><text class="m" x="316" y="128" text-anchor="middle">周五收盘后发布</text><circle cx="476" cy="100" r="6" style="fill:var(--evt);stroke:var(--surface);stroke-width:2"/><text class="b" x="476" y="60" text-anchor="middle">系统拿到</text><text class="m mono" x="476" y="80" text-anchor="middle">2026-01-30 19:05</text><text class="m" x="476" y="128" text-anchor="middle">数据入库的时间</text><circle cx="664" cy="100" r="6" style="fill:var(--act);stroke:var(--surface);stroke-width:2"/><text class="b" x="664" y="60" text-anchor="middle">最早能交易</text><text class="m mono" x="664" y="80" text-anchor="middle">2026-02-02 09:30</text><text class="m" x="664" y="128" text-anchor="middle">下一个交易日开盘</text><rect x="196" y="144" width="368" height="30" rx="6" style="fill:var(--risk-soft)"/><text x="380" y="164" text-anchor="middle">常见错误：把这条消息算到 1 月 30 日的收盘价上</text></svg></div><div class="flow narrow-only"><div class="fstep"><b>现实发生</b>2025-12-31，报告期结束</div><div class="fstep"><b>公告发布</b>2026-01-30 18:30，周五收盘后</div><div class="fstep"><b>系统拿到</b>2026-01-30 19:05，入库</div><div class="fstep"><b>最早能交易</b>2026-02-02 09:30，下一交易日开盘</div></div><p class="narrow-only" style="margin:8px 0 0;font-size:13.5px;color:var(--risk-ink)">常见错误：把这条消息算到 1 月 30 日的收盘价上</p>
+  <p class="cap">虚构例子，时间轴未按比例绘制。历史回填时，系统拿到的时间没有意义，要用公告时间；实盘中取公告时间和入库时间的较晚者。</p>
+</figure>
+<div class="tbl" style="--tmin:620px"><table>
+<thead><tr><th>场景</th><th>常见错误</th><th>正确做法</th></tr></thead>
+<tbody>
+<tr><td class="nw">盘后公告</td><td>晚上发的公告，按当天收盘价交易</td><td>公告时间记到分钟，15:00 后的公告映射到下一交易日开盘</td></tr>
+<tr><td class="nw">财报修订</td><td>用修订后的利润算当年的业绩意外</td><td>保留每个版本，按当时能看到的版本取数</td></tr>
+<tr><td class="nw">供应链关系</td><td>用今年的客户名单回测五年前</td><td>关系也记生效、失效和披露日期</td></tr>
+<tr><td class="nw">指数成分</td><td>用现在的成分股回测历史，只看到活下来的公司</td><td>成分关系带纳入和剔除日期</td></tr>
+<tr><td class="nw">AI 抽取</td><td>用今天的模型重读历史公告，模型可能记得后来的股价</td><td>记录抽取模型版本，只用模型知识截止之后的样本验证</td></tr>
+</tbody></table></div>
+<p>财报修订是最容易被忽视的一类。康得新 2017 年的归母净利润，当年看是正 24.74 亿元，今天看是负 24.60 亿元：</p>
+<figure class="fig">
+  <figcaption class="ttl">康得新 2017 年归母净利润：站在不同的日子看，答案不同</figcaption>
+  <div class="svgbox"><svg class="sv big-m" viewBox="0 0 640 316" style="max-width:640px" role="img" aria-label="康得新 2017 年归母净利润：2018 年 4 月披露正 24.74 亿元，2021 年 2 月 28 日的新版本变为负 24.60 亿元"><line class="gl" x1="54" x2="620" y1="260.0" y2="260.0"/><text class="m mono" x="46" y="264.0" text-anchor="end">-30</text><line class="gl" x1="54" x2="620" y1="199.5" y2="199.5"/><text class="m mono" x="46" y="203.5" text-anchor="end">-15</text><line class="gl" x1="54" x2="620" y1="139.0" y2="139.0" style="stroke:var(--muted)"/><text class="m mono" x="46" y="143.0" text-anchor="end">0</text><line class="gl" x1="54" x2="620" y1="78.5" y2="78.5"/><text class="m mono" x="46" y="82.5" text-anchor="end">+15</text><line class="gl" x1="54" x2="620" y1="18.0" y2="18.0"/><text class="m mono" x="46" y="22.0" text-anchor="end">+30</text><text class="m mono" x="54.0" y="284" text-anchor="middle">2018</text><text class="m mono" x="181.9" y="284" text-anchor="middle">2020</text><text class="m mono" x="310.0" y="284" text-anchor="middle">2022</text><text class="m mono" x="437.9" y="284" text-anchor="middle">2024</text><text class="m mono" x="566.0" y="284" text-anchor="middle">2026</text><text class="m" x="337.0" y="312" text-anchor="middle">站在哪一天看，纵轴单位亿元</text><path class="ln-blue" d="M73.1,39.2 H256.2 V238.2 H620.0" style="stroke-linejoin:round"/><circle class="fl-blue ring" cx="118.1" cy="39.2" r="6"/><circle class="fl-blue ring" cx="620.0" cy="238.2" r="6"/><text class="b" x="110.1" y="61.2">当年看：+24.74</text><text class="b" x="620.0" y="224.2" text-anchor="end">今天看：-24.60</text><text class="m" x="266.2" y="131.0">2021-02-28 披露新版本</text></svg></div><details class="dt"><summary>查看数据表</summary><div class="tbl" style="--tmin:0"><table><thead><tr><th>披露日</th><th class=num>归母净利润（亿元）</th><th>说明</th></tr></thead><tbody><tr><td>2018-04-20</td><td class=num>+24.74</td><td>年报首次披露</td></tr><tr><td>2019-04-30</td><td class=num>+24.74</td><td>次年年报的比较数，未变</td></tr><tr><td>2021-02-28</td><td class=num>-24.60</td><td>新版本</td></tr></tbody></table></div></details>
+  <p class="cap">按两个观察日分别取数，得到图上两个点 <span class="ev ev-w">作者自测</span>。康得新已退市，现简称康得退。数据：聚源。</p>
+</figure>
+<p>两个数都曾是当时能看到的官方数据。回测时用今天的数字，等于提前知道了这次财务更正。在聚源的 10.9 万个公司年报期里，首版到末版改动超过 1% 的约占 10.4% <span class="ev ev-w">作者自测</span>。</p>
+<h3>AI 时代这件事更严重：模型自己记得未来</h3>
+<p>用大模型做历史复盘，还有一层新的泄漏：模型训练时已经读过后来发生的事。下面这项研究要求模型“忽略 2010 年之后的信息”，它的准确率仍然有 98%。准确率直到模型真实的知识截止日之后才下降。</p>
+<figure class="fig">
+  <figcaption class="ttl">让模型假装不知道没有用：指令忽略 2010 年后的信息，准确率照样 98%</figcaption>
+  <div class="barset" style="--lw:8.2em"><div class="brow" tabindex="0" data-tip="截断日之前
+97.6%"><div class="lab">截断日之前</div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-grey" style="--v:0.9760"></span><span class="val">97.6%</span></div></div><div class="brow" tabindex="0" data-tip="截断日之后
+98.0%"><div class="lab">截断日之后<small>已指令忽略</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.9800"></span><span class="val">98.0%</span></div></div><div class="brow" tabindex="0" data-tip="真实知识截止后
+40%"><div class="lab">真实知识截止后</div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.4000"></span><span class="val">40%</span></div></div><div class="brow ax" aria-hidden="true"><div></div><div class="track"><span class="axt" style="left:calc(var(--sw)*0.0000)">0%</span><span class="axt" style="left:calc(var(--sw)*0.2500)">25%</span><span class="axt" style="left:calc(var(--sw)*0.5000)">50%</span><span class="axt" style="left:calc(var(--sw)*0.7500)">75%</span><span class="axt" style="left:calc(var(--sw)*1.0000)">100%</span></div></div></div>
+  <p class="cap">GPT-4o 预测 GDP 方向。准确率到模型真实知识截止之后才掉下来（<a href="https://arxiv.org/abs/2504.14765" target="_blank" rel="noopener">Memorization Problem</a>）<span class="ev ev-m">预印本</span>。用大模型做回测，只能用它知识截止之后的样本验证。</p>
+</figure>
+<p>所以，“请你站在 2023 年回答”这类提示并不可靠。更可靠的做法是：先由程序按日期过滤数据，再交给模型。模型负责理解问题和组织回答，不靠它自己的记忆提供历史事实。检验 AI 参与的策略时，要使用模型知识截止日以后的样本。</p>
+<p class="remember"><span>要点</span>回测要用当年的地图。时间规则要写进定义，由程序执行，不能指望人或模型自己记得遵守。</p>
+
+<h2 id="demo"><span class="n">04</span>案例实测：白酒股取数</h2>
+<p>为了看清本体在实际取数中起什么作用，我们用聚源的真实 A 股数据，把一个问题完整跑了一遍：数据通过只读接口下载到本地，模型使用 DeepSeek（deepseek-v4-flash），每一步结果都保存了下来，可以复现 <span class="ev ev-w">作者自测</span>。</p>
+<div class="q"><span>研究问题</span>站在 2021-01-04 收盘后看，当时沪深300成分里的白酒股有哪些？它们 2019 年净利润合计多少？</div>
+<p>问题只有一句话，但包含四个要素，每一个都可能取错：</p>
+<div class="tbl" style="--tmin:640px"><table>
+<thead><tr><th>要素</th><th>问题里的说法</th><th>需要写明的规则</th></tr></thead>
+<tbody>
+<tr><td class="nw"><b>对象</b></td><td class="nw">沪深300、白酒</td><td>指数指哪一个；白酒按哪套行业分类</td></tr>
+<tr><td class="nw"><b>范围</b></td><td class="nw">当时的成分</td><td>指数成分和行业归属都会变化，要取 2021-01-04 当天有效的版本</td></tr>
+<tr><td class="nw"><b>指标</b></td><td class="nw">净利润</td><td>归母还是含少数股东损益；合并报表还是母公司报表</td></tr>
+<tr><td class="nw"><b>时间</b></td><td class="nw">站在 2021-01-04</td><td>财报只用当天以前已经披露的版本</td></tr>
+</tbody></table></div>
+
+<h3>第一步：不接本体，直接问模型</h3>
+<p>先不提供任何工具和数据，把同一个问题直接交给模型，连续问 4 次：</p>
+<div class="tbl" style="--tmin:620px"><table>
+<thead><tr><th>提问</th><th class="num">名单</th><th class="num">合计（亿元）</th><th>多算的公司</th><th>结果</th></tr></thead>
+<tbody><tr><td class="nw">第 1 次</td><td class="num">8 家</td><td class="num">769.37</td><td>无</td><td><span class="st st-good">名单正确</span></td></tr><tr><td class="nw">第 2 次</td><td class="num">9 家</td><td class="num">786.57</td><td>口子窖</td><td><span class="st st-bad">名单错误</span></td></tr><tr><td class="nw">第 3 次</td><td class="num">12 家</td><td class="num">807.12</td><td>口子窖、水井坊、迎驾贡酒、酒鬼酒</td><td><span class="st st-bad">名单错误</span></td></tr><tr><td class="nw">第 4 次</td><td class="num">12 家</td><td class="num">807.12</td><td>口子窖、水井坊、迎驾贡酒、酒鬼酒</td><td><span class="st st-bad">名单错误</span></td></tr></tbody></table></div>
+<p>每家公司的利润，模型都记得很准，比如贵州茅台 412.06 亿元、五粮液 174.02 亿元。错在名单：后三次都多算了口子窖，其中两次还多算了水井坊、迎驾贡酒和酒鬼酒。按聚源的成分记录，前三家从未进入沪深300，水井坊 2013 年已被调出。四次回答格式都很完整，数字都精确到小数点后两位，只看答案本身，判断不出哪一次是对的。</p>
+<div class="callout"><b class="h">问题出在哪里</b><p>模型不缺知识，缺的是“那一天谁在指数里”这类带时间的事实。它只能凭记忆回答，给不出来源，也无法自己核对。</p></div>
+
+<h3>第二步：人工写查询，同样会出错</h3>
+<p>换成人工直接查数据库。几种常见写法都能正常运行，也都不报错，结果却各不相同：</p>
+<figure class="fig">
+  <figcaption class="ttl">同一个问题的五种取数写法，只有一种是对的</figcaption>
+  <div class="barset" style="--lw:11em"><div class="brow" tabindex="0" data-tip="本体口径
+769.37"><div class="lab">本体口径<small>当时的成分和版本</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.5495"></span><span class="val">769.37</span></div></div><div class="brow" tabindex="0" data-tip="今天的成分和最新版本
+761.58"><div class="lab">今天的成分和最新版本<small>漏了顺鑫农业，汾酒取了调整版</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.5440"></span><span class="val">761.58</span></div></div><div class="brow" tabindex="0" data-tip="用 NetProfit 字段
+807.14"><div class="lab">用 NetProfit 字段<small>含少数股东损益</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.5765"></span><span class="val">807.14</span></div></div><div class="brow" tabindex="0" data-tip="误用母公司报表
+617.71"><div class="lab">误用母公司报表<small>合并标记取错</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.4412"></span><span class="val">617.71</span></div></div><div class="brow" tabindex="0" data-tip="不过滤直接求和
+1,387.08"><div class="lab">不过滤直接求和<small>合并和母公司相加</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.9908"></span><span class="val">1,387.08</span></div></div><div class="brow ax" aria-hidden="true"><div></div><div class="track"><span class="axt" style="left:calc(var(--sw)*0.0000)">0</span><span class="axt" style="left:calc(var(--sw)*0.5000)">700</span><span class="axt" style="left:calc(var(--sw)*1.0000)">1,400</span></div></div></div><details class="dt"><summary>查看数据表</summary><div class="tbl" style="--tmin:0"><table><thead><tr><th>写法</th><th class=num>结果（亿元）</th><th>说明</th></tr></thead><tbody><tr><td>本体口径</td><td class=num>769.37</td><td>当时的成分和版本，合并报表</td></tr><tr><td>今天的成分和最新版本</td><td class=num>761.58</td><td>漏了顺鑫农业（2021-12-13 调出）；山西汾酒取了次年调整后的 19.69，首次披露为 19.39</td></tr><tr><td>用 NetProfit 字段</td><td class=num>807.14</td><td>含少数股东损益</td></tr><tr><td>误用母公司报表</td><td class=num>617.71</td><td>合并标记取错</td></tr><tr><td>不过滤直接求和</td><td class=num>1,387.08</td><td>合并和母公司报表加在一起</td></tr></tbody></table></div></details>
+  <p class="cap">单位亿元。数据：聚源，2021-01-04 沪深300成分中的 8 家白酒公司 2019 年报，本地复现 <span class="ev ev-w">作者自测</span>。</p>
+</figure>
+<p>第二行最难发现，与正确结果只差约 1%。它用了今天的沪深300成分，漏掉了 2021 年 12 月调出的顺鑫农业；又取了今天能看到的最新财报版本，把山西汾酒次年调整后的 19.69 亿元当成了当时的数。查询没有报错，数字也很精确，但回答的已经不是原来的问题。</p>
+
+<h3>第三步：把规则写进本体</h3>
+<p>本体要做的，是把四个要素的规则写成程序能读的定义。这个案例的本体是一个 JSON 文件，核心是三部分，下面是原文：</p>
+<div class="pre2">
+<div><span class="lb">关系：指数成分和行业归属都带有效期</span><pre><code>{
+  "member_of_index": {
+    "label": "属于指数成分",
+    "from": "Company",
+    "to": "Index",
+    "valid_from": "InDate",
+    "valid_to": "OutDate",
+    "source": "LC_IndexComponent"
+  },
+  "classified_as": {
+    "label": "属于行业",
+    "from": "Company",
+    "to": "Industry",
+    "valid_from": "InfoPublDate",
+    "valid_to": "CancelDate",
+    "source": "LC_ExgIndustry"
+  },
+  "reports": {
+    "label": "披露利润表",
+    "from": "Company",
+    "to": "IncomeStatement",
+    "published_at": "InfoPublDate"
+  }
+}</code></pre></div>
+<div><span class="lb">指标：“净利润”的口径写死</span><pre><code>{
+  "net_profit_parent": {
+    "label": "归母净利润",
+    "synonyms": [
+      "净利润",
+      "归母净利润",
+      "归属于母公司股东的净利润",
+      "归属母公司净利润"
+    ],
+    "field": "NPParentCompanyOwners",
+    "statement": {
+      "field": "IfMerged",
+      "value": 1,
+      "label": "合并报表"
+    },
+    "period": "年度累计（period_end 为 12-31）",
+    "version": "取 InfoPublDate &lt;= as_of 的最新一版；同日有原始版和调整版时取调整版",
+    "unit": "亿元",
+    "default_for": "净利润"
+  }
+}</code></pre></div>
+</div>
+<span class="lb" style="font:600 12.5px var(--f-body);color:var(--muted)">规则：运行层逐条执行</span>
+<pre><code>{
+  "rules": [
+    "每次取数必须给出观察日 as_of：只能使用这一天及以前已经公开的信息。",
+    "指数成分和行业归属都是带有效期的关系，只取 as_of 当天有效的记录。",
+    "财报只取 as_of 以前已经披露的版本；没有披露就返回看不到，不用后来的版本替代。",
+    "“净利润”默认指合并报表归母净利润。",
+    "名称对应多个对象时返回候选，不替用户选择。",
+    "筛选交集和加总由程序完成，模型不自己算数。"
+  ]
+}</code></pre>
+
+<h3>第四步：Agent 通过运行层取数</h3>
+<p>运行层是一段普通的 Python 程序，读取这份定义，向模型开放四个工具。模型看不到表名和字段名，只能选工具、填参数；查询怎么写、交集和加总怎么算，都由程序完成。</p>
+<figure class="fig">
+  <figcaption class="ttl">Agent 只和运行层打交道，碰不到数据库</figcaption>
+  <div class="svgbox wide-only"><svg class="sv" viewBox="0 0 1000 322" style="min-width:760px" role="img" aria-label="Agent 只连接运行层，运行层读取本体定义并查询数据库，Agent 和数据库之间没有直接连接，写入要经人工批准"><defs><marker id="arq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arh" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="d-llm" x="0" y="72" width="178" height="124" rx="7"/><text class="b" x="89.0" y="115.1" text-anchor="middle" style="font-size:12px">Agent（大模型）</text><text x="89.0" y="130.6" text-anchor="middle" style="font-size:12px">听懂问题</text><text x="89.0" y="146.1" text-anchor="middle" style="font-size:12px">选工具、填参数</text><text x="89.0" y="161.6" text-anchor="middle" style="font-size:12px">组织回答</text><rect class="d-det" x="324" y="4" width="372" height="252" rx="10"/><text class="b" x="510" y="26" text-anchor="middle">运行层：读定义的程序</text><rect class="d-neu" x="340" y="38" width="163" height="62" rx="7"/><text class="b" x="421.5" y="65.6" text-anchor="middle" style="font-size:12px">解析</text><text x="421.5" y="81.1" text-anchor="middle" style="font-size:12px">名称换成唯一编号</text><rect class="d-neu" x="517" y="38" width="163" height="62" rx="7"/><text class="b" x="598.5" y="65.6" text-anchor="middle" style="font-size:12px">编译</text><text x="598.5" y="81.1" text-anchor="middle" style="font-size:12px">按定义生成查询</text><rect class="d-neu" x="340" y="108" width="163" height="62" rx="7"/><text class="b" x="421.5" y="135.6" text-anchor="middle" style="font-size:12px">校验</text><text x="421.5" y="151.1" text-anchor="middle" style="font-size:12px">类型、范围、时间点</text><rect class="d-neu" x="517" y="108" width="163" height="62" rx="7"/><text class="b" x="598.5" y="135.6" text-anchor="middle" style="font-size:12px">动作</text><text x="598.5" y="151.1" text-anchor="middle" style="font-size:12px">受控写入</text><rect class="d-neu" x="340" y="178" width="340" height="62" rx="7"/><text class="b" x="510.0" y="205.6" text-anchor="middle" style="font-size:12px">留痕</text><text x="510.0" y="221.1" text-anchor="middle" style="font-size:12px">本体版本、参数、查询语句、结果</text><rect class="d-lnk" x="812" y="4" width="188" height="110" rx="7"/><text class="b" x="906.0" y="40.1" text-anchor="middle" style="font-size:12px">本体定义</text><text x="906.0" y="55.6" text-anchor="middle" style="font-size:12px">类型和关系</text><text x="906.0" y="71.1" text-anchor="middle" style="font-size:12px">指标口径</text><text x="906.0" y="86.6" text-anchor="middle" style="font-size:12px">规则和动作</text><rect class="d-neu" x="812" y="146" width="188" height="110" rx="7"/><text class="b" x="906.0" y="189.8" text-anchor="middle" style="font-size:12px">数据库</text><text x="906.0" y="205.3" text-anchor="middle" style="font-size:12px">行情、财报</text><text x="906.0" y="220.8" text-anchor="middle" style="font-size:12px">关系表</text><rect class="d-hum" x="420" y="284" width="180" height="36" rx="7"/><text class="b" x="510.0" y="306.3" text-anchor="middle" style="font-size:12px">人工批准写入</text><path class="ar" d="M324,112 L180,112" marker-end="url(#arq)"/><text class="m" x="252" y="88" text-anchor="middle">工具清单</text><text class="m" x="252" y="104" text-anchor="middle">结果或拒绝理由</text><path class="ar" d="M178,156 L322,156" marker-end="url(#arq)"/><text class="m" x="250" y="148" text-anchor="middle">选工具、填参数</text><path class="ar" d="M812,59 L698,59" marker-end="url(#arq)"/><text class="m" x="754" y="51" text-anchor="middle">读取定义</text><path class="ar" d="M696,201 L810,201" marker-end="url(#arq)"/><text class="m" x="754" y="193" text-anchor="middle">执行查询</text><path class="ar" d="M510,284 L510,258" marker-end="url(#arq)"/></svg></div><div class="flow narrow-only"><div class="fstep"><b>Agent（大模型）</b>听懂问题，选工具、填参数，组织回答</div><div class="fstep"><b>运行层</b>解析、编译、校验、动作、留痕。Agent 的请求都经过这里，写入要人批准</div><div class="fstep"><b>本体定义</b>运行层读取它，知道类型、关系、口径和规则</div><div class="fstep"><b>数据库</b>运行层执行查询，Agent 碰不到</div></div>
+  <p class="cap">Agent 的所有请求都要经过运行层，这是整个设计的关键。Agent 能做的事，就是运行层开放的那几件。</p>
+</figure>
+<div class="tbl" style="--tmin:620px"><table>
+<thead><tr><th>工具</th><th>作用</th><th>本体里对应的定义</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code>resolve_entity</code></td><td>把“沪深300”“白酒”等名称换成唯一对象；有歧义时返回候选</td><td>objects</td></tr>
+<tr><td class="nw"><code>describe_metric</code></td><td>查一个指标的口径</td><td>metrics</td></tr>
+<tr><td class="nw"><code>screen_companies</code></td><td>按观察日取指数成分和行业归属的交集</td><td>relations 的有效期</td></tr>
+<tr><td class="nw"><code>get_metric</code></td><td>按口径取数，只用观察日以前的版本，并由程序加总</td><td>metrics、rules</td></tr>
+</tbody></table></div>
+<p>工具清单由定义自动生成，比如 <code>get_metric</code> 的指标可选项直接来自 metrics；在定义里新增一个指标，清单自动多一项。接上本体以后，模型的实际调用过程如下：</p>
+<div class="tbl" style="--tmin:720px"><table>
+<thead><tr><th>步骤</th><th>模型请求</th><th>运行层返回</th></tr></thead>
+<tbody>
+<tr><td class="nw">1</td><td><code>resolve_entity("沪深300", 指数)</code></td><td>000300</td></tr>
+<tr><td class="nw">2</td><td><code>resolve_entity("白酒", 行业)</code></td><td>白酒，申万行业分类（聚源标准 38）</td></tr>
+<tr><td class="nw">3</td><td><code>describe_metric("净利润")</code></td><td>归母净利润；合并报表；年度累计；取观察日以前披露的最新一版</td></tr>
+<tr><td class="nw">4</td><td><code>screen_companies("000300", "白酒", "2021-01-04")</code></td><td>当日成分 300 只，白酒 18 只，交集 8 只 <span class="who who-code">程序计算</span></td></tr>
+<tr><td class="nw">5</td><td><code>get_metric("net_profit_parent", 8 只, "2019-12-31", "2021-01-04")</code></td><td>8 个数值，各带披露日和版本；合计 769.37 亿元 <span class="who who-code">程序计算</span></td></tr>
+</tbody></table></div>
+<p>第 4、5 步，运行层按定义生成的查询条件如下（保存在审计记录里，模型看不到）：</p>
+<pre><code>第 4 步  成分：LC_IndexComponent 中 InDate &lt;= 2021-01-04 且 (OutDate 为空或 &gt; 2021-01-04)；行业：LC_ExgIndustry 中 Standard = 38、三级行业 ∈ ['白酒', '白酒Ⅲ']、InfoPublDate &lt;= 2021-01-04 且 (CancelDate 为空或 &gt; 2021-01-04)；交集由程序计算
+第 5 步  LC_IncomeStatementAll：字段 NPParentCompanyOwners；IfMerged = 1（合并报表）；EndDate = 2019-12-31；InfoPublDate &lt;= 2021-01-04；每家取最新一版；加总由程序计算</code></pre>
+<p>最终返回的明细：</p>
+<div class="tbl" style="--tmin:560px"><table>
+<thead><tr><th>代码</th><th>公司</th><th class="num">2019 年归母净利润（亿元）</th><th>披露日</th><th>版本</th></tr></thead>
+<tbody><tr><td class="nw">600519</td><td class="nw">贵州茅台</td><td class="num">412.06</td><td class="nw">2020-04-22</td><td>首次披露版</td></tr><tr><td class="nw">000858</td><td class="nw">五粮液</td><td class="num">174.02</td><td class="nw">2020-04-28</td><td>首次披露版</td></tr><tr><td class="nw">002304</td><td class="nw">洋河股份</td><td class="num">73.83</td><td class="nw">2020-04-29</td><td>首次披露版</td></tr><tr><td class="nw">000568</td><td class="nw">泸州老窖</td><td class="num">46.42</td><td class="nw">2020-04-29</td><td>首次披露版</td></tr><tr><td class="nw">000596</td><td class="nw">古井贡酒</td><td class="num">20.98</td><td class="nw">2020-04-27</td><td>首次披露版</td></tr><tr><td class="nw">600809</td><td class="nw">山西汾酒</td><td class="num">19.39</td><td class="nw">2020-04-28</td><td>首次披露版</td></tr><tr><td class="nw">603369</td><td class="nw">今世缘</td><td class="num">14.58</td><td class="nw">2020-04-29</td><td>首次披露版</td></tr><tr><td class="nw">000860</td><td class="nw">顺鑫农业</td><td class="num">8.09</td><td class="nw">2020-04-25</td><td>首次披露版</td></tr><tr class="hl"><td></td><td><b>合计</b></td><td class="num"><b>769.37</b></td><td colspan="2">由程序加总，8 家全部可见</td></tr></tbody></table></div>
+
+<h3>三种方式对比</h3>
+<div class="tbl" style="--tmin:720px"><table>
+<thead><tr><th>方式</th><th>公司名单</th><th>合计（亿元）</th><th>能否追溯</th></tr></thead>
+<tbody>
+<tr><td class="nw">不接本体，直接问模型（4 次）</td><td>8、9、12、12 家</td><td>769.37 / 786.57 / 807.12 / 807.12</td><td>没有来源，无法核对</td></tr>
+<tr><td class="nw">人工写查询（5 种写法）</td><td>7 或 8 家</td><td>617.71 至 1,387.08</td><td>取决于写法，出错也不报错</td></tr>
+<tr class="hl"><td class="nw">接入本体的 Agent（4 次）</td><td>每次 8 家</td><td>每次 769.37</td><td>每个数带披露日、版本和生成的查询</td></tr>
+</tbody></table></div>
+<p class="guide">4 次 Agent 运行中，有 1 次在 769.37 亿元之外，额外取了“含少数股东损益”口径（807.14 亿元）作为对照，并在回答中分列标注。</p>
+
+<h3>时点拦截：信息还没有公开时</h3>
+<p>再换一个问题：“站在 2020-03-01 看，贵州茅台 2019 年的净利润是多少？” 贵州茅台 2019 年年报在 2020-04-22 才披露。</p>
+<div class="vs">
+<div class="ok"><b class="h">接入本体</b><code>get_metric</code> 返回：“2020-03-01 时该报告期尚未披露，首次披露于 2020-04-22”。Agent 回答看不到这个数，也没有用之后的版本替代。</div>
+<div class="bad"><b class="h">不接本体</b>模型称当时可参考 2020-01-02 的经营情况公告（约 405 亿元），随后又补充“后来年报最终数为 412.06 亿元”。在回测或复盘流程里，这句补充就是未来信息泄漏。</div>
+</div>
+<p>这个对比也显示了本案例本体的边界：它只登记了正式利润表，没有登记经营情况公告和业绩快报，所以 Agent 只能回答“看不到”。本体覆盖了哪些数据，Agent 才能使用哪些数据；要回答这类问题，需要把快报、预告作为事件登记进本体。</p>
+<details class="tech"><summary>复现方式</summary>
+<p>代码在 <code>ontology_quant_demo/baijiu_case/</code>：<code>ontology.json</code> 是本体定义，<code>runtime.py</code> 是运行层，<code>run_case.py</code> 运行三种方式的对比，结果写入 <code>outputs/baijiu_case_run.json</code>。数据来自聚源，只读下载到本地（2026-11-12）。行业归属使用聚源标准 38（申万行业分类），旧版“白酒”归属在 2021-07-30 撤销、改为“白酒Ⅲ”，两者都按有效期处理。不接本体的对照只做了 4 次提问，用来说明现象，不是准确率统计。</p>
+</details>
+<p class="remember"><span>要点</span>模型记得数字，却记不清“当时”。把对象、范围、口径和时间写成规则，由运行层执行，同一个问题才能稳定地得到同一个可追溯的答案。</p>
+
+<h2 id="land"><span class="n">05</span>本体怎么落地</h2>
+<p>落地分两件事：先把本体<b>建出来</b>，再决定它<b>写成什么形式</b>、<b>怎么交给 Agent</b>。后两个是独立的选择。</p>
+
+<h3>怎么建：五步</h3>
+<div class="tbl" style="--tmin:640px"><table>
+<thead><tr><th>步骤</th><th>做什么</th><th>白酒案例里</th></tr></thead>
+<tbody>
+<tr><td class="nw">1 定问题</td><td>列出团队常问、又常答不一致的问题，并写好标准答案</td><td>“2021-01-04 沪深300里的白酒股，2019 年净利润合计多少”，答案 769.37 亿元</td></tr>
+<tr><td class="nw">2 拆对象和关系</td><td>问题涉及哪些东西、怎么相连、每条关系带哪些时间</td><td>公司、指数、行业、利润表；成分关系带调入日和调出日</td></tr>
+<tr><td class="nw">3 写口径和规则</td><td>每个指标取哪个字段、哪种报表、哪个版本；必须遵守哪些规则</td><td>“净利润”= 合并报表归母净利润；取数必须给观察日</td></tr>
+<tr><td class="nw">4 对上现有数据</td><td>每个对象、关系、指标对应哪张表、哪个字段。事实留在原库，不搬</td><td>对应聚源 LC_IndexComponent、LC_ExgIndustry、LC_IncomeStatementAll</td></tr>
+<tr><td class="nw">5 用问题集验收</td><td>拿第 1 步的问题去测，对不上就回去改定义</td><td>4 次运行都是 8 家、769.37 亿元</td></tr>
+</tbody></table></div>
+
+<h3>写成什么形式：从 JSON 开始</h3>
+<p>个人或小组起步，用 JSON 就够了：每个指标写一段定义，再用一个钩子在每次提问前，把问题里提到的指标定义自动加入上下文。</p>
+<div class="rung"><div class="code">
+<span class="lb">ontology/metrics.json：一个指标的完整定义</span><pre><code>{
+  "net_profit_parent": {
+    "label": "归母净利润",
+    "synonyms": [
+      "净利润",
+      "归母净利润",
+      "归属于母公司股东的净利润"
+    ],
+    "table": "LC_IncomeStatementAll",
+    "field": "NPParentCompanyOwners",
+    "statement": "合并报表（IfMerged = 1）",
+    "period": "年度累计；单季需另行计算",
+    "version": "只取 InfoPublDate &lt;= 观察日的最新一版",
+    "unit": "亿元",
+    "not_applicable": [],
+    "owner": "金工组",
+    "updated": "2026-11-12"
+  }
+}</code></pre>
+<span class="lb">hooks/inject_ontology.py：提问前注入命中的定义</span><pre><code># hooks/inject_ontology.py：用户提问前运行，把命中的定义加入上下文
+import json, sys
+
+prompt = json.load(sys.stdin)["prompt"]
+with open("ontology/metrics.json", encoding="utf-8") as f:
+    metrics = json.load(f)
+
+hits = {k: v for k, v in metrics.items()
+        if any(word in prompt for word in v["synonyms"])}
+if hits:
+    print("取数时必须遵守以下口径定义：")
+    print(json.dumps(hits, ensure_ascii=False, indent=2))</code></pre>
+<span class="lb">.claude/settings.json：登记钩子（以 Claude Code 为例）</span><pre><code>{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 hooks/inject_ontology.py"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+</div></div>
+<p>当概念有多层分类、需要机器自动推理，或者要在部门之间、机构之间共享时，再改用 OWL / Turtle 这类标准语言，并用 SHACL 做校验。这是公司级的数据治理工作，需要既懂业务又懂系统的人牵头。</p>
+<div class="rung t3"><div class="code">
+<span class="lb">quant.ttl：类、属性和推理规则（基于本仓库 quant_ext.ttl 整理）</span><pre><code>@prefix q:    &lt;https://example.org/quant#&gt; .
+@prefix owl:  &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix xsd:  &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+@prefix corp: &lt;https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/&gt; .
+
+# 类：复用 FIBO 的上市公司定义
+q:Company a owl:Class ;
+    rdfs:subClassOf corp:PubliclyHeldCompany .
+q:FactorImplementation a owl:Class .
+q:FundamentalDescriptor a owl:Class .
+
+# 属性：因子实现是否使用时点数据
+q:implements a owl:ObjectProperty ;
+    rdfs:domain q:FactorImplementation .
+q:usesPIT a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain q:FactorImplementation ;
+    rdfs:range  xsd:boolean .
+
+# 推理：基本面因子实现 = 实现了某个基本面描述符的因子实现
+q:FundamentalImpl owl:equivalentClass [
+    a owl:Class ;
+    owl:intersectionOf ( q:FactorImplementation
+        [ a owl:Restriction ;
+          owl:onProperty q:implements ;
+          owl:someValuesFrom q:FundamentalDescriptor ] ) ] .
+
+# 推理：时点口径实现 = 基本面因子实现 且 usesPIT 为 true
+q:PITImpl owl:equivalentClass [
+    a owl:Class ;
+    owl:intersectionOf ( q:FundamentalImpl
+        [ a owl:Restriction ;
+          owl:onProperty q:usesPIT ;
+          owl:hasValue true ] ) ] .</code></pre>
+<span class="lb">shapes.ttl：SHACL 校验规则（摘自本仓库 shapes.ttl）</span><pre><code>@prefix q:   &lt;https://example.org/quant#&gt; .
+@prefix sh:  &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+# 校验：每个基本面因子实现必须写明是否使用时点数据，且只能写一次
+q:FundamentalImplShape a sh:NodeShape ;
+    sh:targetClass q:FundamentalImpl ;
+    sh:property [
+        sh:path     q:usesPIT ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ] .</code></pre>
+</div></div>
+
+<h3>怎么交给 Agent：看出错的代价</h3>
+<div class="tbl" style="--tmin:640px"><table>
+<thead><tr><th>方式</th><th>做法</th><th>规则由谁保证</th><th>适合</th></tr></thead>
+<tbody>
+<tr><td class="nw">注入提示词</td><td>把相关定义放进上下文，模型照着定义自己取数，上面的钩子就是这种</td><td>模型自觉遵守</td><td>个人使用，错了自己能发现</td></tr>
+<tr class="hl"><td class="nw">做成工具</td><td>程序读定义、生成查询、检查参数，模型只选工具、填参数</td><td>程序强制执行</td><td>多人共用，或结果要进入正式流程</td></tr>
+</tbody></table></div>
+<p>白酒案例用的是第二种。工具通常通过 MCP 提供给 Agent：MCP 是一种接口标准，让 Claude Code 等不同的 Agent 用同一种方式接上这些工具。它只负责连接，取数对不对，靠的是背后按定义执行的程序。</p>
+<details class="tech"><summary>白酒案例里，模型看到的 get_metric 工具定义</summary><pre><code>{
+  "type": "function",
+  "function": {
+    "name": "get_metric",
+    "description": "按本体口径取财务指标并由程序加总。可选指标：net_profit_parent = 归母净利润；net_profit_incl_minority = 净利润（含少数股东损益）。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "metric": {
+          "type": "string",
+          "enum": [
+            "net_profit_parent",
+            "net_profit_incl_minority"
+          ]
+        },
+        "stock_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "period_end": {
+          "type": "string",
+          "description": "报告期末，如 2019-12-31"
+        },
+        "as_of": {
+          "type": "string",
+          "description": "观察日 YYYY-MM-DD：只能使用这一天及以前已公开的信息"
+        }
+      },
+      "required": [
+        "metric",
+        "stock_codes",
+        "period_end",
+        "as_of"
+      ],
+      "additionalProperties": false
+    }
+  }
+}</code></pre></details>
+<p class="remember"><span>要点</span>先按五步把本体建出来。写成 JSON 还是 OWL，看规则多复杂、共享范围多大；注入提示词还是做成工具，看出错的代价。</p>
+
+<h2 id="end"><span class="n">结语</span>三句话总结</h2>
+<dl class="oneline">
+  <div><dt>为什么</dt><dd>AI 难以进入生产，很多时候是因为它不知道业务规则。</dd></div>
+  <div><dt>是什么</dt><dd>本体把对象、关系、口径和规则写成程序能读的定义，并且让每条事实都带时间。</dd></div>
+  <div><dt>怎么做</dt><dd>本体规定规则，运行层执行，Agent 只在开放的范围里工作。从一个经常算不一致的指标开始。</dd></div>
+</dl>
+
+<h2 id="qa"><span class="n">FAQ</span>常见问题</h2>
+<dl class="qa">
+<div><dt>运行层是不是另一个训练好的 Agent？</dt><dd>不是，它是普通程序。负责把名称换成代码、按定义生成查询、检查日期和参数、记录日志。模型只能提出请求，执行由程序完成。</dd></div>
+<div><dt>和数据字典、知识库有什么不同？</dt><dd>数据字典写给人看。知识库（RAG）存的是文档，帮模型找资料。本体存的是规则，决定什么数算对。三者可以并存：知识库找原文，本体管口径和时间。</dd></div>
+<div><dt>个人有必要做吗？</dt><dd>个人不必搭系统。把常用指标和口径写成一个 JSON，用钩子注入提示词就够了，成本很低，效果马上能看到。</dd></div>
+<div><dt>能提高收益吗？</dt><dd>本体不直接产生 alpha。它减少取数错误和前视偏差，让研究更可信。关系类因子能不能赚钱，要单独做样本外检验，见<a href="#appx-a">附录 A</a>。</dd></div>
+<div><dt>能不能让 AI 自动生成本体？</dt><dd>可以帮忙起草，不能代替验收。NVIDIA 和微软都有起草工具；公开评测里，金融领域自动抽取的分数明显偏低。如果起草加人工认证的总工时不比手写少，就不值得用。见<a href="#appx-c">附录 C</a>。</dd></div>
+<div><dt>公募、券商现在能落地吗？</dt><dd>短期内最现实的是个人和小组层面。公司级需要管理层推动，还要有懂业务的人牵头。Palantir 在金融业公开的案例主要是反洗钱、核保和客户运营，投研案例很少。</dd></div>
+<div><dt>必须用图数据库吗？</dt><dd>不必。几张普通的表放在自己熟悉的数据库里就能起步：实体主数据、术语表、指标定义、带时间的关系表。完整路线见<a href="#appx-d">附录 D</a>。</dd></div>
+<div><dt>和 GraphRAG 是什么关系？</dt><dd>GraphRAG 先把文档抽成图，再沿图检索。它对跨文档、多跳的问题有帮助，查单个事实时反而不如普通检索。它解决的是“找资料”，本体解决的是“什么算对”。</dd></div>
+</dl>
+
+<h2 id="appendix"><span class="n">附录</span>延伸材料</h2>
+<p class="guide">研究证据、完整实施路线和参考资料。</p>
+<details class="appx" id="appx-a"><summary>附录 A　本体能支撑的七类投研问题</summary>
+<p>有了地图，很多日常问题就能变成可以反复问、可以回测的问题。下面七个问题差别只在走哪条路、结果用在哪。</p>
+<ol class="route">
+<li><div class="rh"><h4>这份业绩预告比预期好多少？</h4></div>
+  <div class="rgrid">
+    <div><span class="lb">背景</span><p>学术研究早就发现，业绩超预期后股价会继续漂移一段时间（<a href="https://doi.org/10.2307/2490232" target="_blank" rel="noopener">Ball &amp; Brown 1968</a>、<a href="https://doi.org/10.2307/2491062" target="_blank" rel="noopener">Bernard &amp; Thomas 1989</a>），这叫盈余公告后漂移。A 股的业绩预告比正式财报更早提供了这个信息。</p></div>
+    <div><span class="lb">地图上怎么走</span><p>事件 → 公司 → 覆盖它的分析师，取公告时点的一致预期，算出超预期多少。没有分析师覆盖的公司，用历史季节规律代替。</p></div>
+    <div><span class="lb">得到什么</span><p>一个打分，持有 5、20 或 60 日。事后把实际收益写回事件，校准下一次判断。</p></div>
+  </div></li>
+<li><div class="rh"><h4>大客户出事，谁受影响？</h4></div>
+  <div class="rgrid">
+    <div><span class="lb">背景</span><p><a href="https://ideas.repec.org/a/bla/jfinan/v63y2008i4p1977-2011.html" target="_blank" rel="noopener">Cohen &amp; Frazzini（2008）</a>发现客户的收益能预测供应商下个月的收益。2022 年 11 月，歌尔股份<a href="https://static.cninfo.com.cn/finalpage/2022-11-09/1215053143.PDF" target="_blank" rel="noopener">公告</a>收到境外某大客户通知，暂停生产其一款智能声学整机产品，公司股价随后跌停。</p></div>
+    <div><span class="lb">地图上怎么走</span><p>事件 → 客户 → 沿“供应给”反向到供应商，再到上游。方向不总是一致：同一客户的其他供应商可能因订单转移而受益，所以传导时要带角色。</p></div>
+    <div><span class="lb">得到什么</span><p>带角色的打分，比“同概念股一起涨跌”更细。公告没点名客户时，用前五大客户记录做概率映射。</p></div>
+  </div></li>
+<li><div class="rh"><h4>下次调样谁会被买入，要买几天？</h4></div>
+  <div class="rgrid">
+    <div><span class="lb">背景</span><p>沪深300、中证500 每年 6 月和 12 月<a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000300_Index_Methodology_cn.pdf" target="_blank" rel="noopener">定期调样</a>，名单通常提前约两周公布（如 <a href="https://news.10jqka.com.cn/20260529/c677082840.shtml" target="_blank" rel="noopener">2026 年 5 月 29 日的公告</a>）。海外例子是特斯拉：2020 年 11 月 16 日<a href="https://press.spglobal.com/2020-11-16-Tesla-Set-to-Join-S-P-500" target="_blank" rel="noopener">宣布纳入标普 500</a>，12 月 21 日生效，<a href="https://www.cbsnews.com/sanfrancisco/news/tesla-enters-sp-500-shares-slide-1st-day/" target="_blank" rel="noopener">期间股价明显抢跑，生效后有所回落</a>。</p></div>
+    <div><span class="lb">地图上怎么走</span><p>指数 → 跟踪它的基金 → 加总被动资金规模 → 除以个股日均成交额，得到“要几天成交量才能买完”。</p></div>
+    <div><span class="lb">得到什么</span><p>事件线索。对指数增强组合，还能自动触发一次基准变化后的跟踪误差重估。</p></div>
+  </div></li>
+<li><div class="rh"><h4>未来一个月谁面临解禁减持？</h4></div>
+  <div class="rgrid">
+    <div><span class="lb">背景</span><p>解禁日期几个月前就已知，减持计划要预先披露。不同股东动机不同：PE/VC 在解禁后浮盈大时减持意愿更强，实控人减持往往信息含量更高。</p></div>
+    <div><span class="lb">地图上怎么走</span><p>解禁或减持事件 → 证券 ← 股东，按解禁市值占比和股东类型筛选。</p></div>
+    <div><span class="lb">得到什么</span><p>股票池过滤或持仓上限。这类信号主要用来规避左尾，适合做约束，不适合做打分。</p></div>
+  </div></li>
+<li><div class="rh"><h4>这次上调是独立判断，还是跟风？</h4></div>
+  <div class="rgrid">
+    <div><span class="lb">背景</span><p>同样是上调目标价，不同分析师的信息含量差别很大。</p></div>
+    <div><span class="lb">地图上怎么走</span><p>分析师是地图上的对象，每条预测都连着公司。事后的收益写回来，分析师就有了历史准确度、预测误差、是否领先于同行这些属性。</p></div>
+    <div><span class="lb">得到什么</span><p>按人加权的打分，并给同一事件后一周内的跟随调整降权。</p></div>
+  </div></li>
+<li><div class="rh"><h4>这家公司被立案，还有谁要小心？</h4></div>
+  <div class="rgrid">
+    <div><span class="lb">背景</span><p>关联方资金占用、担保问题常在系内同时暴露。</p></div>
+    <div><span class="lb">地图上怎么走</span><p>公司被立案，立即禁买；同一实控人控制的其他公司，打关联风险标记；同一审计机构被处罚时，该所审计的公司加弱标记。</p></div>
+    <div><span class="lb">得到什么</span><p>禁买名单和持仓上限。系统能沿路解释原因，基金经理放行也留下记录。</p></div>
+  </div></li>
+<li><div class="rh"><h4>新政策到底利好谁的真实业务？</h4></div>
+  <div class="rgrid">
+    <div><span class="lb">背景</span><p>政策提到低空经济、固态电池时，题材指数的成分往往滞后、过宽，混入蹭概念的公司。</p></div>
+    <div><span class="lb">地图上怎么走</span><p>政策 → 概念 → 产品 → 公司，在公司和概念之间加一层产品，用产品营收占比算真实暴露。大模型只负责把文本对齐到已有词表，不许自己造新词。</p></div>
+    <div><span class="lb">得到什么</span><p>主题暴露排序，比概念标签更能区分核心标的和蹭热点的公司。</p></div>
+  </div></li>
+</ol>
+<figure class="fig" style="margin-top:20px">
+  <figcaption class="ttl">事件研究的结果大概长这样：好消息之后继续涨，坏消息之后继续跌</figcaption>
+  <div class="svgbox"><svg class="sv big-m" viewBox="0 0 640 300" style="max-width:640px" role="img" aria-label="示意数据：业绩超预期最多的一组公告后继续上涨，最差的一组继续下跌"><line class="gl" x1="50" x2="622" y1="248.9" y2="248.9"/><line class="gl" x1="50" x2="622" y1="213.6" y2="213.6"/><line class="gl" x1="50" x2="622" y1="178.4" y2="178.4"/><line class="gl" x1="50" x2="622" y1="143.1" y2="143.1"/><line class="gl" x1="50" x2="622" y1="107.8" y2="107.8"/><line class="gl" x1="50" x2="622" y1="72.5" y2="72.5"/><line class="gl" x1="50" x2="622" y1="37.2" y2="37.2"/><text class="m mono" x="42" y="252.9" text-anchor="end">-3%</text><text class="m mono" x="42" y="182.4" text-anchor="end">-1%</text><text class="m mono" x="42" y="111.8" text-anchor="end">1%</text><text class="m mono" x="42" y="41.2" text-anchor="end">3%</text><text class="m mono" x="94.0" y="274" text-anchor="middle">0</text><text class="m mono" x="270.0" y="274" text-anchor="middle">20</text><text class="m mono" x="446.0" y="274" text-anchor="middle">40</text><text class="m mono" x="622.0" y="274" text-anchor="middle">60</text><text class="m" x="336.0" y="296" text-anchor="middle">公告后第几个交易日</text><line x1="94.0" x2="94.0" y1="16" y2="256" style="stroke:var(--evt);stroke-width:1.4"/><polyline class="ln-blue" points="50.0,143.1 58.8,140.6 67.6,138.1 76.4,135.6 85.2,133.2 94.0,126.2 102.8,117.3 111.6,109.7 120.4,103.1 129.2,97.4 138.0,92.4 146.8,88.1 155.6,84.2 164.4,80.9 173.2,77.9 182.0,75.2 190.8,72.8 199.6,70.7 208.4,68.7 217.2,66.9 226.0,65.3 234.8,63.7 243.6,62.3 252.4,60.9 261.2,59.7 270.0,58.4 278.8,57.3 287.6,56.2 296.4,55.1 305.2,54.0 314.0,53.0 322.8,52.0 331.6,51.0 340.4,50.0 349.2,49.1 358.0,48.1 366.8,47.2 375.6,46.3 384.4,45.3 393.2,44.4 402.0,43.5 410.8,42.6 419.6,41.7 428.4,40.8 437.2,39.9 446.0,39.0 454.8,38.1 463.6,37.2 472.4,36.3 481.2,35.4 490.0,34.6 498.8,33.7 507.6,32.8 516.4,31.9 525.2,31.0 534.0,30.1 542.8,29.2 551.6,28.4 560.4,27.5 569.2,26.6 578.0,25.7 586.8,24.8 595.6,23.9 604.4,23.1 613.2,22.2 622.0,21.3" style="stroke-linejoin:round"/><circle class="fl-blue ring" cx="622.0" cy="21.3" r="5"/><polyline class="ln-red" points="50.0,143.1 58.8,145.2 67.6,147.3 76.4,149.4 85.2,151.5 94.0,156.8 102.8,163.2 111.6,168.8 120.4,173.8 129.2,178.2 138.0,182.1 146.8,185.6 155.6,188.8 164.4,191.6 173.2,194.1 182.0,196.4 190.8,198.4 199.6,200.3 208.4,202.0 217.2,203.6 226.0,205.1 234.8,206.5 243.6,207.8 252.4,209.0 261.2,210.1 270.0,211.2 278.8,212.2 287.6,213.2 296.4,214.2 305.2,215.1 314.0,216.0 322.8,216.8 331.6,217.7 340.4,218.5 349.2,219.3 358.0,220.1 366.8,220.9 375.6,221.7 384.4,222.4 393.2,223.2 402.0,223.9 410.8,224.7 419.6,225.4 428.4,226.2 437.2,226.9 446.0,227.6 454.8,228.3 463.6,229.1 472.4,229.8 481.2,230.5 490.0,231.2 498.8,231.9 507.6,232.7 516.4,233.4 525.2,234.1 534.0,234.8 542.8,235.5 551.6,236.2 560.4,236.9 569.2,237.6 578.0,238.3 586.8,239.0 595.6,239.8 604.4,240.5 613.2,241.2 622.0,241.9" style="stroke-linejoin:round"/><circle class="fl-red ring" cx="622.0" cy="241.9" r="5"/><text class="b" x="622.0" y="47.3" text-anchor="end">超预期最多的一组</text><text class="b" x="622.0" y="225.9" text-anchor="end">低于预期最多的一组</text><text class="m" x="102.0" y="147.1">示意数据</text></svg></div>
+  <p class="cap">这是说明形状的示意数据，不是回测结果。研究时按超预期程度把公告分组，看每组公告前后的累计超额收益。公告前的上升代表信息提前反映，也提醒你检查公告时间是否准确。</p>
+</figure>
+
+<h3>能回答问题，不等于能赚钱</h3>
+<p>这七个问题里，和收益关系最直接的是第 2 个这类关联动量，证据也最需要冷静看。</p>
+<div class="pair2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<figure class="fig">
+  <figcaption class="ttl">美股客户动量：样本外多空超额降到 0.6%</figcaption>
+  <div class="legend"><span><i class="bg-grey"></i>样本外之前</span><span><i class="bg-blue"></i>2005–2018 样本外</span></div><div class="barset" style="--lw:6.4em"><div class="brow" tabindex="0" data-tip="等权多空
+样本外之前 1.5% / 2005–2018 0.6%"><div class="lab">等权多空</div><div class="tracks"><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-grey" style="--v:0.7500"></span><span class="val">1.5%</span></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.3000"></span><span class="val">0.6%</span></div></div></div><div class="brow" tabindex="0" data-tip="价值加权多空
+样本外之前 1.3% / 2005–2018 0.6%"><div class="lab">价值加权多空</div><div class="tracks"><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-grey" style="--v:0.6500"></span><span class="val">1.3%</span></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.3000"></span><span class="val">0.6%</span></div></div></div><div class="brow ax" aria-hidden="true"><div></div><div class="track"><span class="axt" style="left:calc(var(--sw)*0.0000)">0%</span><span class="axt" style="left:calc(var(--sw)*0.5000)">1%</span><span class="axt" style="left:calc(var(--sw)*1.0000)">2%</span></div></div></div>
+  <p class="cap">月度多空超额，两者 alpha 在 5% 水平都不显著（<a href="https://arxiv.org/abs/2301.11394" target="_blank" rel="noopener">Pinchuk</a>）<span class="ev ev-m">预印本</span>。</p>
+</figure>
+<div>
+<ul style="margin:0">
+<li>美股上，共同分析师这条关联能解释多数关联动量，月度 alpha 1.68%（<a href="https://www.nber.org/papers/w25201" target="_blank" rel="noopener">Ali &amp; Hirshleifer</a>）<span class="ev ev-m">只读到摘要</span>。新关联要先过这一关。</li>
+<li>A 股共同分析师动量有多空年化 10% 到 12% 的研究（<a href="https://doi.org/10.12011/SETP2022-1974" target="_blank" rel="noopener">Jiang 等</a>）<span class="ev ev-m">只读到摘要</span>。个股层面的供应链动量，我们没查到公开数字。</li>
+<li>图模型的增量也不大。在 CSI 300 的统一基准上，用概念图的 HIST 模型 IC 为 0.0522，不用图的 GRU 为 0.0493，只多约 0.003（<a href="https://github.com/microsoft/qlib/blob/main/examples/benchmarks/README.md" target="_blank" rel="noopener">Qlib</a>）。</li>
+</ul>
+</div>
+</div>
+<p>本体解决的是数据组织、协作和留痕的问题，本身不产生 alpha。它让事件研究更快、更不容易出错，也让传导类想法变得可以检验。</p>
+
+</details>
+<details class="appx" id="appx-b"><summary>附录 B　证据：大模型在投研里常犯的错，以及哪些办法有效</summary>
+<div class="tbl" style="--tmin:640px"><table>
+<thead><tr><th>错误</th><th>长什么样</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td class="nw">认错公司</td><td>重名、简称、已退市的代码</td><td>GPT-4 判断 1,215 个股票代码，作答部分准确率 90.4%，另有 42.3% 弃答，错误例子是把已退市代码当有效（<a href="https://arxiv.org/abs/2311.15548" target="_blank" rel="noopener">Kang &amp; Liu</a>，2023 年模型）<span class="ev ev-m">预印本</span></td></tr>
+<tr><td class="nw">用错口径</td><td>净利润取错表，漏了日期条件</td><td>保险业基准上，GPT-4 直接写 SQL 正确率 16.7%，给了知识图谱后 54.2%，再加本体校验 72.55%（<a href="https://arxiv.org/abs/2311.07509" target="_blank" rel="noopener">Sequeda 等</a>、<a href="https://arxiv.org/abs/2405.11706" target="_blank" rel="noopener">Allemang 等</a>）<span class="ev ev-w">厂商自述</span></td></tr>
+<tr><td class="nw">用了未来信息</td><td>让模型假装不知道后来的事</td><td>下图</td></tr>
+</tbody></table></div>
+<h3>证据支持什么</h3>
+<p>按证据强度排，收益次序是确定性、范围、关系，最后才是 alpha <span class="ev ev-i">本文判断</span>。</p>
+<div class="tbl" style="--tmin:720px"><table>
+<thead><tr><th>用途</th><th>本体做什么</th><th>证据</th><th>建议</th></tr></thead>
+<tbody>
+<tr><td class="nw">AI 取数</td><td>定义指标和表的连接方式，校验生成的查询，查不到就拒答</td><td>保险业基准上本体校验把错误率压到约 19%（<a href="https://arxiv.org/abs/2405.11706" target="_blank" rel="noopener">Allemang 等</a>）<span class="ev ev-w">厂商自述</span></td><td><span class="st st-good">最先做</span></td></tr>
+<tr><td class="nw">AI 读文档</td><td>按公司和期间过滤，展开专业术语</td><td><a href="https://arxiv.org/abs/2311.11944" target="_blank" rel="noopener">FinanceBench</a> 上只改检索范围，正确率 19% 到 50% <span class="ev ev-m">预印本</span></td><td><span class="st st-good">先做过滤，不急着建图</span></td></tr>
+<tr><td class="nw">防前视</td><td>把时间写进每条事实和关系</td><td>提示词截断无效（<a href="https://arxiv.org/abs/2504.14765" target="_blank" rel="noopener">Memorization Problem</a>）<span class="ev ev-m">预印本</span></td><td><span class="st st-good">必做</span></td></tr>
+<tr><td class="nw">管住 Agent</td><td>实体解析、限制工具、留痕</td><td>商业登记场景下，去掉工具路由后失败增加近四倍（<a href="https://arxiv.org/abs/2605.18770" target="_blank" rel="noopener">Capozzi &amp; Helbing</a>）</td><td><span class="st st-mid">值得做</span></td></tr>
+<tr><td class="nw">跨公司问题</td><td>定义实体和关系，支撑多跳查询</td><td><a href="https://arxiv.org/abs/2605.18770" target="_blank" rel="noopener">同一研究</a>里正确率 0.262 到 0.828，但对照组有意保持简单</td><td><span class="st st-mid">确有这类问题才做</span></td></tr>
+<tr><td class="nw">产生 alpha</td><td>统一比较各种关联，关系可审计</td><td>见附录 A：客户动量衰减，图模型增量小</td><td><span class="st st-warn">当研究工具，不当承诺</span></td></tr>
+</tbody></table></div>
+<div class="pair2">
+<figure class="fig">
+  <figcaption class="ttl">模型变强后，语义层的优势从 28 个点缩到 8 个点</figcaption>
+  <div class="legend"><span><i class="bg-red"></i>Text-to-SQL</span><span><i class="bg-blue"></i>语义层</span></div><div class="barset" style="--lw:9.2em"><div class="brow" tabindex="0" data-tip="原始 schema
+Text-to-SQL 32.7% / 语义层 60.5%"><div class="lab">原始 schema<small>GPT-4，2023-11</small></div><div class="tracks"><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.3270"></span><span class="val">32.7%</span></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.6050"></span><span class="val">60.5%</span></div></div></div><div class="brow" tabindex="0" data-tip="原始 schema
+Text-to-SQL 64.5% / 语义层 72.7%"><div class="lab">原始 schema<small>两模型，2026</small></div><div class="tracks"><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.6450"></span><span class="val">64.5%</span></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.7270"></span><span class="val">72.7%</span></div></div></div><div class="brow" tabindex="0" data-tip="加 3 个 dbt 模型
+Text-to-SQL 90.0% / 语义层 98.2%"><div class="lab">加 3 个 dbt 模型<small>claude-sonnet-4-6</small></div><div class="tracks"><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.9000"></span><span class="val">90.0%</span></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.9820"></span><span class="val">98.2%</span></div></div></div><div class="brow" tabindex="0" data-tip="加 3 个 dbt 模型
+Text-to-SQL 84.1% / 语义层 100.0%"><div class="lab">加 3 个 dbt 模型<small>gpt-5.3-codex</small></div><div class="tracks"><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.8410"></span><span class="val">84.1%</span></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:1.0000"></span><span class="val">100.0%</span></div></div></div><div class="brow ax" aria-hidden="true"><div></div><div class="track"><span class="axt" style="left:calc(var(--sw)*0.0000)">0%</span><span class="axt" style="left:calc(var(--sw)*0.2500)">25%</span><span class="axt" style="left:calc(var(--sw)*0.5000)">50%</span><span class="axt" style="left:calc(var(--sw)*0.7500)">75%</span><span class="axt" style="left:calc(var(--sw)*1.0000)">100%</span></div></div></div>
+  <p class="cap">语义层是轻量版本体。11 道题，每题 20 次（<a href="https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026" target="_blank" rel="noopener">dbt 2026</a>）<span class="ev ev-w">厂商自述</span>，dbt 销售语义层产品。</p>
+</figure>
+<figure class="fig">
+  <figcaption class="ttl">先告诉 AI 去哪家公司找，比什么都管用</figcaption>
+  <div class="barset" style="--lw:7.4em"><div class="brow" tabindex="0" data-tip="闭卷
+9%"><div class="lab">闭卷</div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-grey" style="--v:0.0900"></span><span class="val">9%</span></div></div><div class="brow" tabindex="0" data-tip="共享向量库
+19%"><div class="lab">共享向量库</div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.1900"></span><span class="val">19%</span></div></div><div class="brow" tabindex="0" data-tip="每文件一库
+50%"><div class="lab">每文件一库</div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.5000"></span><span class="val">50%</span></div></div><div class="brow" tabindex="0" data-tip="长上下文
+79%"><div class="lab">长上下文</div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-grey" style="--v:0.7900"></span><span class="val">79%</span></div></div><div class="brow" tabindex="0" data-tip="Oracle
+85%"><div class="lab">Oracle<small>直接给证据页</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-grey" style="--v:0.8500"></span><span class="val">85%</span></div></div><div class="brow ax" aria-hidden="true"><div></div><div class="track"><span class="axt" style="left:calc(var(--sw)*0.0000)">0%</span><span class="axt" style="left:calc(var(--sw)*0.2500)">25%</span><span class="axt" style="left:calc(var(--sw)*0.5000)">50%</span><span class="axt" style="left:calc(var(--sw)*0.7500)">75%</span><span class="axt" style="left:calc(var(--sw)*1.0000)">100%</span></div></div></div>
+  <p class="cap">GPT-4-Turbo 回答财报问题的正确率，150 道题人工判分，2023 年模型（<a href="https://arxiv.org/abs/2311.11944" target="_blank" rel="noopener">FinanceBench</a>）<span class="ev ev-m">预印本</span>。</p>
+</figure>
+</div>
+<p>左图说明两件事。模型进步吸收了大部分增益，普通的数据整理又贡献了一大截，语义层的平均分优势在缩小。留下来的价值是确定性：语义层答不了的题会直接说答不了，Text-to-SQL 则给出看似合理的错数（<a href="https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026" target="_blank" rel="noopener">dbt 原文</a>：“the Semantic Layer tells you it can't answer”）。投研里这一点比平均分更重要，所以错误率和拒答率要分开看。</p>
+<p>右图是一个容易被忽视的结论。把所有财报放进一个库，和按文件分开，正确率差 31 个点。这本质是告诉检索系统去哪家公司、哪一期找，实体和期间正是地图上最基础的东西。</p>
+<p>另一个常被提起的词是 GraphRAG：先把文档抽成地图，再沿地图找答案。系统评测发现它对跨文档、多跳的问题有帮助，对查单个事实的问题反而不如普通检索，抽出来的图也只覆盖约 65% 的答案实体（<a href="https://arxiv.org/abs/2502.11371" target="_blank" rel="noopener">Han 等</a>）<span class="ev ev-m">预印本</span>。金融领域还没有公平的端到端对照。</p>
+<p>能自己调用工具的 AI 叫 Agent。投研 Agent 的代表论文基本没用本体，8 篇论文（<a href="https://arxiv.org/abs/2412.20138" target="_blank" rel="noopener">TradingAgents</a>、<a href="https://arxiv.org/abs/2407.06567" target="_blank" rel="noopener">FinCon</a>、<a href="https://arxiv.org/abs/2405.14767" target="_blank" rel="noopener">FinRobot</a>、<a href="https://arxiv.org/abs/2508.11152" target="_blank" rel="noopener">AlphaAgents</a>、<a href="https://arxiv.org/abs/2308.00016" target="_blank" rel="noopener">Alpha-GPT</a>、<a href="https://arxiv.org/abs/2402.03755" target="_blank" rel="noopener">QuantAgent</a>、<a href="https://arxiv.org/abs/2509.09995" target="_blank" rel="noopener">QuantHarness</a>、<a href="https://arxiv.org/abs/2505.15155" target="_blank" rel="noopener">RD-Agent(Q)</a>）全文中 ontology 一词出现 0 次，所以这块是空白，还谈不上证明或证伪。长周期复测也很冷静：在 2000–2024 年、保留退市股的条件下，FinMem、FinAgent 没有显著 alpha（<a href="https://arxiv.org/abs/2505.07078" target="_blank" rel="noopener">FINSABER</a>）。</p>
+<p>合规方面，没有哪个辖区要求必须用本体。欧洲证券监管机构 ESMA 要求记录决策过程、数据来源、算法和变更（<a href="https://www.esma.europa.eu/sites/default/files/2024-05/ESMA35-335435667-5924__Public_Statement_on_AI_and_investment_services.pdf" target="_blank" rel="noopener">声明</a>），这些记录在本体里都有天然的位置。</p>
+</details>
+<details class="appx" id="appx-c"><summary>附录 C　让 AI 画地图：自动本体</summary>
+<p>手工画地图很贵，于是大家想让 AI 来画，这就是自动本体（Auto Ontology）。可以把它理解成航拍：出图很快，但哪条是断头路、哪个门牌写错了，还得有人实地核对。</p>
+<p>2026 年两家大公司的动作常被放在一起说，其实差别不小。</p>
+<div class="tbl" style="--tmin:680px"><table>
+<thead><tr><th></th><th><a href="https://github.com/NVIDIA/auto-ontology" target="_blank" rel="noopener">英伟达 NVIDIA Auto Ontology</a></th><th><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/overview" target="_blank" rel="noopener">微软 Fabric Ontology</a></th></tr></thead>
+<tbody>
+<tr><td class="nw">是什么</td><td>开源工具，2026-10-21 <a href="https://blogs.nvidia.com/blog/enterprise-platforms-agent-toolkit/" target="_blank" rel="noopener">官宣</a></td><td>微软云数据平台 Fabric 里的一项功能，<a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/overview" target="_blank" rel="noopener">公开预览</a>。微软没有叫 Auto Ontology 的产品</td></tr>
+<tr><td class="nw">输入</td><td>数据库的表结构、样本数据、历史查询</td><td>Power BI 语义模型，或工作区里的数据</td></tr>
+<tr><td class="nw">怎么做</td><td>见下图</td><td>两条路：按规则把语义模型映射过来；或由闭源的 <a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-agent" target="_blank" rel="noopener">ontology agent</a> 用大模型起草</td></tr>
+<tr><td class="nw">人在哪里</td><td>业务专家测试定义，逐项认证</td><td>手工补全；或由人切到执行模式才写入</td></tr>
+<tr><td class="nw">产物</td><td>基本一张表一个概念，没有层级和规则</td><td>实体、关系、指标；规则只是文字定义，本体不执行</td></tr>
+<tr><td class="nw">公开准确率</td><td>无，<a href="https://developer.nvidia.com/topics/ai/agent-knowledge-foundation" target="_blank" rel="noopener">官方自测</a>称省 90% 时间，无方法说明 <span class="ev ev-w">厂商自述</span></td><td>无，微软不给保证</td></tr>
+</tbody></table></div>
+<figure class="fig">
+  <figcaption class="ttl">NVIDIA Auto Ontology 的流程：大模型负责命名和判断，人负责认证</figcaption>
+  <div class="flow">
+    <div class="fstep"><b>读表结构</b>表、列、主外键、历史查询<br><span class="who who-code">代码</span></div>
+    <div class="fstep"><b>抽样看数据</b>每表取 1000 行做画像<br><span class="who who-code">代码</span></div>
+    <div class="fstep"><b>起名写描述</b>基本一表一个概念<br><span class="who who-llm">大模型</span></div>
+    <div class="fstep"><b>找表间关联</b>用真实数据验证能否连上<br><span class="who who-llm">大模型</span> <span class="who who-code">代码</span></div>
+    <div class="fstep"><b>提炼常用口径</b>从历史查询里拆出指标<br><span class="who who-llm">大模型</span> <span class="who who-code">代码</span></div>
+    <div class="fstep"><b>人工认证</b>用问题测试，逐项确认<br><span class="who who-man">人</span></div>
+    <div class="fstep"><b>回答问题</b>只读，答不了就说答不了<br><span class="who who-llm">大模型</span> <span class="who who-code">代码</span></div>
+  </div>
+  <p class="cap">读自 <a href="https://github.com/NVIDIA/auto-ontology" target="_blank" rel="noopener">公开源码</a>，未实际运行。放到 A 股面板表上要实测：不带排序的抽样可能只覆盖一小段股票或日期，能连上的表也可能漏了日期条件 <span class="ev ev-i">本文判断</span>。</p>
+</figure>
+<p>有几个常见误解可以直接澄清：</p>
+<ul>
+<li><b>自动本体是 GPU 框架。</b> <a href="https://blogs.nvidia.com/blog/enterprise-platforms-agent-toolkit/" target="_blank" rel="noopener">官方博客</a>把 cuGraph 等 GPU 库和它列在同一个大包里，但<a href="https://github.com/NVIDIA/auto-ontology/blob/2a24f5d34ef6b6e168a7f22d308504d3ab36a198/pyproject.toml" target="_blank" rel="noopener">它的依赖清单</a>里没有这些库，GPU 只用在大模型推理。</li>
+<li><b>它能读研报和公告。</b> 目前处理的是数据库，不处理文档。从文档抽图谱是另一类工具，比如微软的 GraphRAG，后者已进入<a href="https://github.com/microsoft/graphrag" target="_blank" rel="noopener">维护模式</a>。</li>
+<li><b>它是完整的本体。</b> 它产出的更像语义层：有概念和连接，没有类的层级，也没有规则。</li>
+</ul>
+<figure class="fig">
+  <figcaption class="ttl">自动化能走到哪一层：越往下越难，规则层还没有公开评测</figcaption>
+  <div class="barset" style="--lw:8.4em"><div class="brow" tabindex="0" data-tip="术语分类
+WordNet 上最佳 F1 0.9938（2024 届）"><div class="lab">术语分类<small>这个词属于哪一类</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.9938"></span><span class="val">0.99</span></div></div><div class="brow" tabindex="0" data-tip="分类层级
+MatOnto 上最佳 F1 0.6621（2025 届）；FoodOn 只有 0.03"><div class="lab">分类层级<small>谁是谁的子类</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-blue" style="--v:0.6621"></span><span class="val">0.66</span></div></div><div class="brow" tabindex="0" data-tip="一般关系
+SWEET 0.6263，测试集只有 2 种关系；同届 FoodOn 0.0084"><div class="lab">一般关系<small>谁和谁有什么关系</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-red" style="--v:0.6263"></span><span class="val">0.63</span></div></div><div class="brow" tabindex="0" data-tip="规则
+从未评测"><div class="lab">规则<small>必须遵守什么</small></div><div class="track"><i class="tk" style="left:calc(var(--sw)*0.0000)"></i><i class="tk" style="left:calc(var(--sw)*0.2500)"></i><i class="tk" style="left:calc(var(--sw)*0.5000)"></i><i class="tk" style="left:calc(var(--sw)*0.7500)"></i><i class="tk" style="left:calc(var(--sw)*1.0000)"></i><span class="bar bg-grey" style="--v:0.0000"></span><span class="val">从未评测</span></div></div><div class="brow ax" aria-hidden="true"><div></div><div class="track"><span class="axt" style="left:calc(var(--sw)*0.0000)">0</span><span class="axt" style="left:calc(var(--sw)*0.2500)">0.25</span><span class="axt" style="left:calc(var(--sw)*0.5000)">0.5</span><span class="axt" style="left:calc(var(--sw)*0.7500)">0.75</span><span class="axt" style="left:calc(var(--sw)*1.0000)">1</span></div></div></div>
+  <p class="cap">学术界公开评测 LLMs4OL 在 2024、2025 两届的最好成绩（F1，1 为满分）。都是单个数据集上的最好值。换一个数据集，术语分类可以低到 0.17，分类层级和一般关系可以低到 0.03 和 0.01。来源：<a href="https://arxiv.org/abs/2409.10146" target="_blank" rel="noopener">2024 届</a>、<a href="https://doi.org/10.52825/ocp.v6i.2913" target="_blank" rel="noopener">2025 届</a>。</p>
+</figure>
+<p>金融尤其难。同一条流水线，在数据领域模糊 F1 为 0.724，在金融领域只有 0.121（<a href="https://arxiv.org/abs/2602.01276" target="_blank" rel="noopener">OntoEKG</a>）<span class="ev ev-m">预印本</span>。关系种类一多，分数掉得很快，所以金融抽取要从几十种关系起步。评分也要看是谁评的：同一批结果，让大模型评 0.880，让人评只有 0.510（<a href="https://arxiv.org/abs/2502.06472" target="_blank" rel="noopener">KARMA</a>）<span class="ev ev-m">预印本</span>。没有一家厂商证明过自动生成能替代人工认证。</p>
+
+</details>
+<details class="appx" id="appx-d"><summary>附录 D　实施路线、风险和最小实现</summary>
+<p>起点是四张普通的表，不需要图数据库，也不需要买平台。顺序由依赖决定：实体错了，后面全错，所以实体在前；关系依赖实体和时间，所以在后；检验收益依赖干净的关系，所以更后。</p>
+<div class="tbl" style="--tmin:640px"><table>
+<thead><tr><th>表</th><th>记什么</th><th>挡掉什么错误</th><th>起步规模</th></tr></thead>
+<tbody>
+<tr><td class="nw">实体主数据</td><td>证券和公司的主键、简称、曾用名、上市退市日期</td><td>更名、重组、A+H、简称重名、已退市代码</td><td>含退市的全部历史证券</td></tr>
+<tr><td class="nw">术语表</td><td>中文名、同义词、适用范围</td><td>同词异义、口径混用</td><td>20 个指标用到的术语</td></tr>
+<tr><td class="nw">指标语义层</td><td>公告日口径、复权方式、单位、适用证券</td><td>大模型自己写连接和聚合、漏日期条件</td><td>20 个最常用的指标</td></tr>
+<tr><td class="nw">带时间的关系表</td><td>谁和谁、什么关系、何时生效失效、何时披露、出处</td><td>前视偏差、没有来源的关系</td><td>10 到 30 种关系，从股权、供应链、竞争开始</td></tr>
+</tbody></table></div>
+<p>选主键时有个实用的发现。我们从沪深 300 随机抽 60 只：<a href="https://www.openfigi.com/about/overview" target="_blank" rel="noopener">FIGI</a>（一种全球证券编号）全部命中；<a href="https://www.gleif.org/en/organizational-identity/lei-vlei/the-legal-entity-identifier-lei" target="_blank" rel="noopener">LEI</a>（一种全球法人编号）只严格匹配到 24 只，而且这 24 只的母公司字段全部是“报告例外”。所以 A 股用本地代码作主键，FIGI 作跨市场编号，LEI 不要当股权数据用。这是小样本实测，只说明方向。</p>
+<figure class="fig">
+  <figcaption class="ttl">八步路线：前三步不白做，后五步可以随时停</figcaption>
+  <div class="svgbox wide-only"><svg class="sv" viewBox="0 0 1000 232" style="min-width:820px" role="img" aria-label="八步路线的依赖关系：前三步在任何结论下都不白做，第四到第八步各有放弃条件"><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arh" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="lane" x="0" y="0" width="560" height="232" rx="8"/><text class="b" x="12" y="20">前三步：无论结论如何都不白做</text><text class="b" x="600" y="20">后五步：按需要选做，各有放弃条件</text><rect class="d-hum" x="14" y="88" width="156" height="52" rx="7"/><text class="b" x="92.0" y="110.6" text-anchor="middle" style="font-size:11.5px">1 问题和标准答案</text><text x="92.0" y="125.6" text-anchor="middle" style="font-size:11.5px">冻结，用来判卷</text><rect class="d-det" x="204" y="88" width="156" height="52" rx="7"/><text class="b" x="282.0" y="110.6" text-anchor="middle" style="font-size:11.5px">2 实体主数据</text><text x="282.0" y="125.6" text-anchor="middle" style="font-size:11.5px">含退市，带时间</text><rect class="d-hum" x="394" y="88" width="156" height="52" rx="7"/><text class="b" x="472.0" y="110.6" text-anchor="middle" style="font-size:11.5px">3 术语表和指标</text><text x="472.0" y="125.6" text-anchor="middle" style="font-size:11.5px">手写 20 个起步</text><path class="ar" d="M170,114 L202,114" marker-end="url(#arr2)"/><path class="ar" d="M360,114 L392,114" marker-end="url(#arr2)"/><rect class="d-llm" x="600" y="44" width="170" height="52" rx="7"/><text class="b" x="685.0" y="66.6" text-anchor="middle" style="font-size:11.5px">4 试用自动本体</text><text x="685.0" y="81.6" text-anchor="middle" style="font-size:11.5px">拿手写定义判卷</text><rect class="d-det" x="600" y="104" width="170" height="52" rx="7"/><text class="b" x="685.0" y="126.6" text-anchor="middle" style="font-size:11.5px">5 文档先做过滤</text><text x="685.0" y="141.6" text-anchor="middle" style="font-size:11.5px">公司、期间、术语</text><rect class="d-llm" x="600" y="164" width="170" height="52" rx="7"/><text class="b" x="685.0" y="186.6" text-anchor="middle" style="font-size:11.5px">6 关系边表</text><text x="685.0" y="201.6" text-anchor="middle" style="font-size:11.5px">10 到 30 种关系</text><rect class="d-det" x="806" y="164" width="188" height="52" rx="7"/><text class="b" x="900.0" y="186.6" text-anchor="middle" style="font-size:11.5px">7 检验 alpha</text><text x="900.0" y="201.6" text-anchor="middle" style="font-size:11.5px">当年的图对今天的图</text><rect class="d-det" x="806" y="44" width="188" height="52" rx="7"/><text class="b" x="900.0" y="66.6" text-anchor="middle" style="font-size:11.5px">8 受控的 AI 工具</text><text x="900.0" y="81.6" text-anchor="middle" style="font-size:11.5px">只包留下来的表</text><path class="ar" d="M550,100 L574,100 L574,70 L598,70" marker-end="url(#arr2)"/><path class="ar" d="M282,140 L282,222 L586,222 L586,190 L598,190" marker-end="url(#arr2)"/><path class="ar" d="M586,190 L586,130 L598,130" marker-end="url(#arr2)"/><path class="ar" d="M770,190 L804,190" marker-end="url(#arr2)"/><path class="ar" d="M770,70 L804,70" marker-end="url(#arr2)"/><path class="ar" d="M770,130 L788,130 L788,84 L804,84" marker-end="url(#arr2)"/><path class="ar" d="M788,190 L788,130"/><path class="ar" d="M472,88 L472,30 L900,30 L900,42" marker-end="url(#arr2)"/><text class="m" x="300" y="216">实体主键</text><text class="m" x="482" y="26">指标和术语</text></svg></div><p class="narrow-only" style="margin:0">前三步无论结论如何都不白做。第 4 到第 8 步按需要选做，各有放弃条件，详见下面的列表。</p>
+  <p class="cap wide-only">箭头表示依赖。绿色以人工为主，琥珀色以大模型为主，蓝色是确定性代码。</p>
+</figure>
+<p>每一步都写好放弃条件，这是这条路线最重要的设计。下面的数值是我们的建议值，不来自文献，按团队实际调整。</p>
+<ol class="stoplist">
+<li class="keep"><div><b>写下 50 个你真正关心的问题和标准答案。</b> 覆盖取数、口径、跨公司、应该拒答四类，留出三成不参与建模。这份问题集就是判卷标准，任何工具换代都靠它比较。</div><div class="stop"><b>停：</b>两个人写的答案一致率低于 90%，说明口径本身含糊，先修数据字典。</div></li>
+<li class="keep"><div><b>建实体主数据。</b> 覆盖全部历史证券，处理更名、重组、简称重名。</div><div class="stop"><b>停：</b>抽 500 个提及人工标注，解析准确率低于 99% 就修到达标，下游不开工。</div></li>
+<li class="keep"><div><b>手写术语表和 20 个常用指标。</b> 定义存成配置文件，由程序生成查询，大模型只选指标。从这一步起记录模型版本、提示和输出。</div><div class="stop"><b>停：</b>语义层错误率不低于整理后的普通表，就不扩指标。</div></li>
+<li><div><b>限时试用自动本体起草。</b> 接只读副本，大模型指向内部端点，用第 3 步的手写定义判卷。</div><div class="stop"><b>停：</b>起草加认证的总工时不比手写少，或关联判断准确率低于 90%，就放弃。</div></li>
+<li><div><b>文档检索先做范围过滤。</b> 公告、研报、纪要按公司、报告期、类型过滤，加重排和术语展开，每条结果回指公告和段落。</div><div class="stop"><b>停：</b>剩余失败题里跨公司问题不足三成，就不建图。这是最容易省钱的一处。</div></li>
+<li><div><b>建关系表。</b> 只抽 10 到 30 种关系，双模型一致才入库，分歧进人工队列。</div><div class="stop"><b>停：</b>某种关系人工抽检准确率低于 85%，就下线这种关系。</div></li>
+<li><div><b>检验 alpha。</b> 按披露时间还原每天的地图，和共同分析师、行业、概念关联放在一起比，含退市、成本和印花税。同时跑当年的图和今天的图，差值就是前视泄漏的估计。</div><div class="stop"><b>停：</b>控制这些关联后增量 t 值低于 3，或扣费后不显著，就停止 alpha 叙事，关系表留作研究和审计用。</div></li>
+<li><div><b>把表包成受控的 AI 工具。</b> 全部只读，实体解析永远是第一个调用，关键数字由程序取，不让大模型生成。</div><div class="stop"><b>停：</b>去掉这层工具后失败率没有差异，就删掉它，保持简单。留痕不停。</div></li>
+</ol>
+<h3>风险和常见的坑</h3>
+<ul>
+<li><b>建模成本高。</b> 本体的价值来自关系数据的覆盖度和准确度。A 股供应链披露不完整，很多前五大客户只写“客户一”，需要推断，推断出来的关系要带置信度。</li>
+<li><b>事件样本少。</b> 单一事件类型每年可能只有几十到几百个有效样本，分十组后每组很薄。先看分组单调性和近几年的稳定性。</li>
+<li><b>多跳传导容易过拟合。</b> 跳数、衰减、角色权重都是自由参数。建议固定为先验值，只在样本外检验，不做网格搜索。</li>
+<li><b>AI 抽取有新的前视风险。</b> 用当前模型抽取历史文本时，模型可能见过后续结果。抽取结果要按模型版本管理，并抽样人工核对。</li>
+<li><b>工具变化很快。</b> 不要把某个开源图工具当长期依赖。图数据库 Kùzu 已<a href="https://github.com/kuzudb/kuzu" target="_blank" rel="noopener">归档</a>，GraphRAG 已进入维护模式。四张表放在自己熟悉的数据库里最稳。</li>
+<li><b>别为了本体而本体。</b> 有从业者批评，对象、属性、链接、动作不过是表、列、外键、存储过程（<a href="https://blog.vonng.com/en/db/ontology-bullshit/" target="_blank" rel="noopener">Vonng</a>）。这话有道理：校验规则用数据库约束也能实现，价值在规则本身。本体的投入产出取决于是否绑定具体问题，定量的 ROI 数据我们没有查到。</li>
+</ul>
+
+<details class="tech">
+<summary>给技术同事：最小实现（ClickHouse + Python）</summary>
+<p>下面的建表语句和查询都在 <a href="https://github.com/chdb-io/chdb" target="_blank" rel="noopener">chDB</a>（ClickHouse 引擎 26.9）上跑过，Python 函数也用模拟数据跑过。这里只验证了逻辑，用的是几行的小表，大表性能未测。字段名按自家库改。</p>
+<pre><code><span class="c">-- 事件：一个事件一行，subject_id 是主体公司</span>
+<span class="k">CREATE TABLE</span> onto.event (
+    event_id      String,
+    event_type    LowCardinality(String),
+    valid_time    DateTime(<span class="s">'Asia/Shanghai'</span>),  <span class="c">-- 现实中生效</span>
+    announce_time DateTime(<span class="s">'Asia/Shanghai'</span>),  <span class="c">-- 第一次公开，精确到分钟</span>
+    ingest_time   DateTime(<span class="s">'Asia/Shanghai'</span>),  <span class="c">-- 入库时间，实盘用</span>
+    subject_id    String,
+    source        LowCardinality(String),
+    extractor_ver String,
+    confidence    Float32,
+    magnitude     Float64,
+    sign          Int8,
+    payload       String                      <span class="c">-- JSON</span>
+) <span class="k">ENGINE</span> = ReplacingMergeTree(ingest_time)
+<span class="k">ORDER BY</span> (event_type, event_id);
+
+<span class="c">-- 关系：每次披露一行，只追加，不改写旧行</span>
+<span class="k">CREATE TABLE</span> onto.edge (
+    src               String,
+    dst               String,
+    rel_type          LowCardinality(String),
+    valid_from        Date,
+    valid_to          Date <span class="k">DEFAULT</span> <span class="s">'2149-06-06'</span>,  <span class="c">-- 未知时取 Date 上限</span>
+    known_at          DateTime(<span class="s">'Asia/Shanghai'</span>),  <span class="c">-- 公告披露时间，不是抽取运行时间</span>
+    source_doc_id     String,
+    evidence_span     String,                     <span class="c">-- 原文引语</span>
+    extractor_version LowCardinality(String),
+    weight            Float64
+) <span class="k">ENGINE</span> = MergeTree
+<span class="k">ORDER BY</span> (rel_type, src, dst, known_at);
+
+<span class="c">-- 操作日志：每个决策一行，只追加</span>
+<span class="k">CREATE TABLE</span> onto.action_log (
+    action_id UUID, action_type LowCardinality(String), params String,
+    actor String, model_ver String, ts DateTime64(3)
+) <span class="k">ENGINE</span> = MergeTree <span class="k">ORDER BY</span> ts;
+
+<span class="c">-- 按时点传导：决策时点 :asof 能看到的事件，沿当时已知的关系传到供应商</span>
+<span class="k">SELECT</span> l.src <span class="k">AS</span> supplier, e.event_id,
+       e.sign * e.magnitude * l.weight <span class="k">AS</span> shock, e.announce_time
+<span class="k">FROM</span> onto.event <span class="k">AS</span> e
+<span class="k">JOIN</span> (
+    <span class="k">SELECT</span> src, dst,
+           argMax(weight, known_at)     <span class="k">AS</span> weight,
+           argMax(valid_from, known_at) <span class="k">AS</span> vf,
+           argMax(valid_to, known_at)   <span class="k">AS</span> vt
+    <span class="k">FROM</span> onto.edge
+    <span class="k">WHERE</span> rel_type = <span class="s">'supplies_to'</span> <span class="k">AND</span> known_at &lt;= :asof
+    <span class="k">GROUP BY</span> src, dst
+) <span class="k">AS</span> l <span class="k">ON</span> l.dst = e.subject_id
+<span class="k">WHERE</span> e.announce_time &lt;= :asof
+  <span class="k">AND</span> e.announce_time &gt;= :asof - <span class="k">INTERVAL</span> 20 DAY
+  <span class="k">AND</span> toDate(:asof) <span class="k">BETWEEN</span> l.vf <span class="k">AND</span> l.vt;</code></pre>
+<pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> pandas <span class="k">as</span> pd
+
+<span class="k">def</span> tradable_day(announce_time: pd.Timestamp, cal: pd.DatetimeIndex) -&gt; pd.Timestamp:
+    <span class="s">"""15:00 之后（含周末、节假日）披露的事件，第一个可交易日为下一交易日。"""</span>
+    d = announce_time.normalize()
+    <span class="k">if</span> announce_time.hour &gt;= 15 <span class="k">or</span> d <span class="k">not in</span> cal:
+        <span class="k">return</span> cal[cal.searchsorted(d, side=<span class="s">"right"</span>)]
+    <span class="k">return</span> d
+
+<span class="k">def</span> car_path(e, ex: pd.DataFrame, cal: pd.DatetimeIndex, pre: int, post: int) -&gt; pd.Series:
+    <span class="s">"""单个事件的累计超额收益路径，索引是相对可交易日的天数。"""</span>
+    t0 = cal.get_loc(tradable_day(e.announce_time, cal))
+    win = cal[max(t0 - pre, 0): t0 + post + 1]
+    offset = cal.get_loc(win[0]) - t0            <span class="c"># 靠近样本开头时窗口被截断，索引要跟着平移</span>
+    path = ex.loc[win, e.ts_code].fillna(0).cumsum().values
+    <span class="k">return</span> pd.Series(path, index=np.arange(offset, offset + len(path)), name=e.event_id)
+
+<span class="k">def</span> event_car(events: pd.DataFrame, ret: pd.DataFrame, bench: pd.Series,
+              cal: pd.DatetimeIndex, pre: int = 5, post: int = 60) -&gt; pd.DataFrame:
+    <span class="s">"""events: [event_id, ts_code, announce_time]；ret: 日收益宽表。每行一个事件。"""</span>
+    ex = ret.sub(bench, axis=0)
+    hits = events[events.ts_code.isin(ex.columns)]
+    <span class="k">return</span> pd.DataFrame([car_path(e, ex, cal, pre, post) <span class="k">for</span> e <span class="k">in</span> hits.itertuples()])</code></pre>
+<pre><code><span class="c"># 指标语义层示例：大模型只选 name 和维度，SQL 由 Python 编译</span>
+- name: net_profit_ttm
+  label: 归母净利润 TTM
+  unit: 元
+  applies_to: [A股普通股]
+  source: fin_income_pit             <span class="c"># 保留每次披露的版本</span>
+  measure: sum(net_profit_parent_q)  <span class="c"># 单季值</span>
+  window: last_4_quarters
+  as_of: ann_date &lt;= :asof           <span class="c"># 公告日口径，取当时最新版本</span>
+  synonyms: [滚动净利润, TTM 净利润]
+
+<span class="c"># 受控工具示例：实体解析永远第一个调用，全部只读</span>
+resolve_entity(text, asof)                     <span class="c"># 返回 ts_code，或拒答原因</span>
+search_metric(query)                           <span class="c"># 只返回已定义指标</span>
+query_metric(metric, ts_codes, asof, window)   <span class="c"># 语义层编译 SQL，大模型不写 SQL</span>
+get_edges(ts_code, rel_type, asof)             <span class="c"># 读当时的图，返回关系和公告 ID</span>
+search_docs(ts_code, period, doc_type, query)  <span class="c"># 先按元数据过滤，再向量检索和重排</span></code></pre>
+</details>
+
+</details>
+<details class="appx" id="appx-e"><summary>附录 E　Palantir 官方网页和金融业现状</summary>
+<section class="plbox" id="palantir" aria-label="Palantir Ontology 官方网页">
+<h3>Palantir Ontology 官方网页</h3>
+<p>想读一手资料，从这里开始。下表都是 Palantir 官方页面，内容是英文。全文里<a class="pl" href="https://www.palantir.com/docs/foundry/ontology/overview" target="_blank" rel="noopener">这样高亮的链接</a>，都指向 Palantir Ontology 的官方网页。</p>
+<div class="tbl" style="--tmin:0"><table>
+<thead><tr><th>页面</th><th>看什么</th></tr></thead>
+<tbody>
+<tr><td><a class="pl" href="https://www.palantir.com/platforms/ontology/" target="_blank" rel="noopener">Ontology 产品页</a></td><td>官方总览：本体如何编码企业的数据、逻辑、动作和安全</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/ontology/why-ontology" target="_blank" rel="noopener">Why create an Ontology?</a></td><td>为什么说本体表示的是决策，不只是数据</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/ontology/overview" target="_blank" rel="noopener">Ontology building 概览</a></td><td>官方定义：组织的运营层，含语义元素和动能元素</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/ontology/core-concepts" target="_blank" rel="noopener">Core concepts</a></td><td>对象类型、属性、链接类型、动作类型分别是什么</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/architecture-center/ontology-system" target="_blank" rel="noopener">The Ontology system</a></td><td>架构中心对本体系统的完整说明</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/object-backend/overview" target="_blank" rel="noopener">Ontology architecture</a></td><td>本体后端由哪些服务组成，读和写怎么分工</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/object-link-types/object-types-overview" target="_blank" rel="noopener">Object types</a> 和 <a class="pl" href="https://www.palantir.com/docs/foundry/object-link-types/link-types-overview" target="_blank" rel="noopener">Link types</a></td><td>名词：对象和关系怎么定义</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/action-types/overview" target="_blank" rel="noopener">Action types</a></td><td>动词：动作是一次事务，带校验和副作用</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/functions/overview" target="_blank" rel="noopener">Functions</a></td><td>逻辑：用代码读取和修改本体</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/ontology/overview-ontology-scenario" target="_blank" rel="noopener">Ontology scenarios</a></td><td>推演：沙盒里的 what-if 分析，目前是 beta。官方提醒它不能还原历史时点</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/ontology-sdk/overview" target="_blank" rel="noopener">Ontology SDK</a></td><td>开发者怎样在代码里调用本体</td></tr>
+<tr><td><a class="pl" href="https://www.palantir.com/docs/foundry/ontology-mcp/overview" target="_blank" rel="noopener">Ontology MCP</a></td><td>外部 Agent 怎样读对象、执行动作，见04 节</td></tr>
+</tbody></table></div>
+</section>
+<p>金融业的现状要说清楚。Palantir 在金融业的公开案例集中在<a href="https://www.palantir.com/offerings/insurance/" target="_blank" rel="noopener">核保</a>、<a href="https://www.palantir.com/offerings/anti-money-laundering/" target="_blank" rel="noopener">反洗钱</a>、<a href="https://www.palantir.com/offerings/financial-services/applied-customer-intelligence/" target="_blank" rel="noopener">开户和客户运营</a>，投研用例很少 <span class="ev ev-i">本文判断</span>。<a href="https://www.prnewswire.com/news-releases/bloomberg-launches-enterprise-mcp-to-seamlessly-connect-bloomberg-data-with-clients-enterprise-ai-applications-302891331.html" target="_blank" rel="noopener">Bloomberg</a>、<a href="https://finance.yahoo.com/news/factset-meets-demand-ai-ready-110500592.html" target="_blank" rel="noopener">FactSet</a>、<a href="https://www.moodys.com/web/en/us/genai/model-context-protocol.html" target="_blank" rel="noopener">Moody's</a> 这些数据厂商对外提供的主要是实体查找、字段含义和预置工作流，主要通过 <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">MCP</a>（一种让 AI 调用外部工具的接口）开放，图本身基本不开放 <span class="ev ev-i">本文判断</span>。我们没有找到金融机构公开的“有图谱对无图谱”生产对照实验。</p>
+</details>
+<details class="appx" id="appx-f"><summary>附录 F　词汇表和延伸阅读</summary>
+<h3>全文一张表</h3>
+<div class="tbl" style="--tmin:420px"><table>
+<thead><tr><th>在地图世界里</th><th>在投研世界里</th></tr></thead>
+<tbody>
+<tr><td>图例和交通规则</td><td>本体</td></tr>
+<tr><td>按图例画好的地图</td><td>知识图谱</td></tr>
+<tr><td>行业公用的图例</td><td>FIBO</td></tr>
+<tr><td>路牌和门牌号</td><td>实体主数据、FIGI、LEI</td></tr>
+<tr><td>调度台和导航模拟</td><td>操作化本体</td></tr>
+<tr><td>当年的旧地图</td><td>时点数据</td></tr>
+<tr><td>不认路的新司机</td><td>大模型</td></tr>
+<tr><td>读地图的车载导航</td><td>运行层</td></tr>
+<tr><td>导航上能按的按钮</td><td>工具</td></tr>
+<tr><td>航拍草图</td><td>自动本体</td></tr>
+</tbody></table></div>
+
+<h3>遇到不懂的词</h3>
+<dl class="gloss">
+<div><dt>本体 Ontology</dt><dd>对一个领域的概念、关系和规则的明确描述，人和机器都能读。</dd></div>
+<div><dt>类、个体</dt><dd>类是种类，比如“公司”。个体是具体的一个，比如“贵州茅台”。</dd></div>
+<div><dt>属性、关系</dt><dd>属性是东西身上的信息，比如市值。关系连接两个东西，比如“供应给”。英文都叫 Property。</dd></div>
+<div><dt>规则、公理 Axiom</dt><dd>必须遵守的约束，比如“每只股票必须属于一家公司”。</dd></div>
+<div><dt>T-Box、A-Box</dt><dd>学术说法。T-Box 是图例层，定义概念和规则；A-Box 是内容层，放具体事实。</dd></div>
+<div><dt>知识图谱</dt><dd>按图例填满事实后的大图。2012 年 <a href="https://blog.google/products-and-platforms/products/search/introducing-knowledge-graph-things-not/" target="_blank" rel="noopener">Google</a> 用 “Things, not strings” 把这个词带火。</dd></div>
+<div><dt>语义层</dt><dd>轻量版本体，主要定义指标怎么算、表怎么连，常见于数据分析工具。</dd></div>
+<div><dt>操作化本体</dt><dd>在概念之外，把“能做什么操作、谁能做、做完怎么记”也写进去。代表是 <a class="pl" href="https://www.palantir.com/docs/foundry/ontology/overview" target="_blank" rel="noopener">Palantir Ontology</a>。</dd></div>
+<div><dt>Action 操作</dt><dd>对业务对象的一次合法修改，带校验、权限和记录，比如“批准调仓”。见 <a class="pl" href="https://www.palantir.com/docs/foundry/action-types/overview" target="_blank" rel="noopener">Palantir Action types</a>。</dd></div>
+<div><dt>RDF、OWL</dt><dd>写本体的国际标准。<a href="https://www.w3.org/TR/rdf11-primer/" target="_blank" rel="noopener">RDF</a> 把事实写成“主语-谓语-宾语”，<a href="https://www.w3.org/TR/owl2-overview/" target="_blank" rel="noopener">OWL</a> 用来写类和规则。FIBO 用 OWL 写成。</dd></div>
+<div><dt>SPARQL、SHACL</dt><dd>配套标准。<a href="https://www.w3.org/TR/sparql11-query/" target="_blank" rel="noopener">SPARQL</a> 是图的查询语言，<a href="https://www.w3.org/TR/shacl/" target="_blank" rel="noopener">SHACL</a> 用来校验数据是否合规。</dd></div>
+<div><dt>FIBO</dt><dd>金融业务本体，金融业公开的通用图例，由 <a href="https://edmcouncil.org/" target="_blank" rel="noopener">EDM Association</a>（原 EDM Council）维护。</dd></div>
+<div><dt>LEI、FIGI</dt><dd>两种全球编号。<a href="https://www.gleif.org/en/organizational-identity/lei-vlei/the-legal-entity-identifier-lei" target="_blank" rel="noopener">LEI</a> 标识法人，<a href="https://www.openfigi.com/about/overview" target="_blank" rel="noopener">FIGI</a> 标识证券。</dd></div>
+<div><dt>XBRL</dt><dd><a href="https://www.xbrl.org/the-standard/what/what-is-xbrl/" target="_blank" rel="noopener">财报的机器可读格式</a>，给财报里每个数字贴上标准标签。</dd></div>
+<div><dt>时点数据 Point-in-Time</dt><dd>只保留某一时刻已经公开的信息版本，回测必须用它。</dd></div>
+<div><dt>前视偏差</dt><dd>回测时用到了当时还不知道的信息，结果会虚高。</dd></div>
+<div><dt>传导</dt><dd>一个事件的影响沿关系扩散到其他公司。走一步叫一跳。</dd></div>
+<div><dt>盈余公告后漂移 PEAD</dt><dd>业绩超预期后，股价在公告后继续朝同方向变动一段时间。</dd></div>
+<div><dt>CAR、SUE</dt><dd>CAR 是累计超额收益，SUE 是标准化的业绩意外程度。</dd></div>
+<div><dt>IC、Sharpe、alpha</dt><dd>IC 衡量信号和未来收益的相关性，Sharpe 是单位风险的收益，alpha 是扣除市场和风格后的超额收益。</dd></div>
+<div><dt>大模型 LLM</dt><dd>ChatGPT、Claude 这类能读写文本的 AI 模型。</dd></div>
+<div><dt>Agent</dt><dd>能自己规划步骤、调用工具的 AI。</dd></div>
+<div><dt>运行层</dt><dd>读本体定义并真正干活的程序，负责解析名称、生成查询、校验、写入和留痕。</dd></div>
+<div><dt>工具 Tool</dt><dd>程序开放给大模型的功能。模型只能提出调用，由程序执行。</dd></div>
+<div><dt>Text-to-SQL</dt><dd>让大模型把自然语言问题翻译成数据库查询。</dd></div>
+<div><dt>RAG、GraphRAG</dt><dd>RAG 是先查资料再回答。<a href="https://github.com/microsoft/graphrag" target="_blank" rel="noopener">GraphRAG</a> 先把资料抽成图，再沿图查。</dd></div>
+<div><dt>MCP</dt><dd>一种让 AI 调用外部工具和数据的通用接口，见 <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">MCP 规范</a>。</dd></div>
+<div><dt>自动本体 Auto Ontology</dt><dd>用大模型从数据里起草本体，产物需要人工认证。</dd></div>
+</dl>
+
+<h3>想继续读</h3>
+<ul>
+<li><a class="pl" href="#palantir">Palantir Ontology 官方网页总表</a>：从02 节的总表进入，先读 Ontology 产品页和 Why create an Ontology?。</li>
+<li><a href="https://spec.edmcouncil.org/fibo/ontology" target="_blank" rel="noopener">FIBO Viewer</a>：直接搜一个金融概念，看行业怎么定义。</li>
+<li><a href="https://arxiv.org/abs/2405.11706" target="_blank" rel="noopener">Allemang &amp; Sequeda 2024</a>：本体校验怎样提高大模型取数的正确率。</li>
+<li><a href="https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026" target="_blank" rel="noopener">dbt 2026</a>：模型进步之后，语义层还剩下什么价值。</li>
+<li><a href="https://arxiv.org/abs/2311.11944" target="_blank" rel="noopener">FinanceBench</a>：大模型回答财报问题的基准。</li>
+<li><a href="https://arxiv.org/abs/2504.14765" target="_blank" rel="noopener">Memorization Problem</a>：为什么让模型假装不知道没有用。</li>
+<li><a href="https://arxiv.org/abs/2505.07078" target="_blank" rel="noopener">FINSABER</a>：投研 Agent 的长周期复测。</li>
+<li><a class="pl" href="https://www.palantir.com/docs/foundry/ontology-mcp/overview" target="_blank" rel="noopener">Palantir Ontology MCP</a>：本体怎样变成 Agent 能调用的工具。</li>
+<li><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">MCP 工具规范</a>：Agent 发现和调用工具的协议。</li>
+<li><a href="https://github.com/NVIDIA/auto-ontology" target="_blank" rel="noopener">NVIDIA Auto Ontology</a>：开源的自动本体实现，配有评测仓库。</li>
+<li><a href="https://ideas.repec.org/a/bla/jfinan/v63y2008i4p1977-2011.html" target="_blank" rel="noopener">Cohen &amp; Frazzini 2008</a>：供应链传导的经典论文。</li>
+</ul>
+
+</details>
+<div class="foot">
+<p>基础概念部分参考了 W3C <a href="https://www.w3.org/TR/rdf11-primer/" target="_blank" rel="noopener">RDF</a>、<a href="https://www.w3.org/TR/owl2-overview/" target="_blank" rel="noopener">OWL</a>、<a href="https://www.w3.org/TR/shacl/" target="_blank" rel="noopener">SHACL</a> 标准文档，以及小红书视频《10分钟了解什么是 Ontology 本体》（UP 主：酒仙桥猿神）的整理稿。参考文献还包括 <a href="https://doi.org/10.1006/knac.1993.1008" target="_blank" rel="noopener">Gruber (1993)</a>、<a href="https://doi.org/10.1016/S0169-023X%2897%2900056-6" target="_blank" rel="noopener">Studer et al. (1998)</a>、<a href="https://doi.org/10.2307/2490232" target="_blank" rel="noopener">Ball &amp; Brown (1968)</a>、<a href="https://doi.org/10.2307/2491062" target="_blank" rel="noopener">Bernard &amp; Thomas (1989)</a>、<a href="https://ideas.repec.org/a/bla/jfinan/v63y2008i4p1977-2011.html" target="_blank" rel="noopener">Cohen &amp; Frazzini (2008)</a>。文中点名的公司和事件只引用公开披露信息，仅作举例。03 节和附录的时间轴是虚构数据，事件研究图是示意数据。04 节的实测取自聚源数据，其中写入环节的供货关系和文档是虚构的，用甲、乙代称。本文只是技术介绍，不构成投资建议。事实核实截至 2026 年 11 月。</p>
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
+  function h(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e;}
+
+  // 主题
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  try{var saved=localStorage.getItem('onto-theme'); if(saved) root.setAttribute('data-theme',saved);}catch(e){}
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    var dark=cur? cur==='dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem('onto-theme',next);}catch(e){}
+  });
+
+  // 第 4 站沙盘：全部为虚构数据
+  var CUT=0.3, LATEST='2024-09-30';
+  var NODE={jia:{name:'甲手机',sub:'砍单 30%'},yi:{name:'乙声学',w:6},bing:{name:'丙结构件',w:4},ji:{name:'己光学',w:3},ding:{name:'丁材料',w:5},geng:{name:'庚银行',w:12}};
+  var LAY={
+    wide:{vb:'0 0 600 306',W:110,pos:{jia:[478,128],yi:[252,24],bing:[252,128],ji:[252,232],ding:[14,24],geng:[14,232]},off:{yi:-12,bing:0,ji:12,ding:0}},
+    tall:{vb:'0 0 360 392',W:104,pos:{jia:[128,330],yi:[6,160],bing:[128,160],ji:[250,160],ding:[6,20],geng:[250,20]},off:{yi:-26,bing:0,ji:26,ding:0},lab:{yi:[58,262],bing:[180,262],ji:[302,262],ding:[120,112]}}
+  };
+  var EDGE=[
+    {s:'yi',t:'jia',r:0.4,from:'2022-04'},
+    {s:'bing',t:'jia',r:0.25,from:'2024-04'},
+    {s:'ji',t:'jia',r:0.3,from:'2022-04',end:'2024-04'},
+    {s:'ding',t:'yi',r:0.5,from:'2024-08'}
+  ];
+  var H=50,state={d:'2023-12-29',m:'asof'};
+  function live(e,d){var m=d.slice(0,7);return e.from<=m&&!(e.end&&e.end<=m);}
+  function reach(edges){
+    var v={jia:CUT},grew=true;
+    while(grew){grew=false;edges.forEach(function(e){if(v[e.t]!==undefined&&v[e.s]===undefined){v[e.s]=v[e.t]*e.r;grew=true;}});}
+    delete v.jia;return v;
+  }
+  function pct(x){return (Math.round(x*1000)/10)+'%';}
+  function drawSand(){
+    var svg=document.getElementById('sandmap'), out=document.getElementById('sandout');
+    var narrow=document.getElementById('sandfig').clientWidth<600, lay=narrow?LAY.tall:LAY.wide, W=lay.W;
+    svg.setAttribute('viewBox',lay.vb); svg.style.minWidth=narrow?'0':'520px';
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var defs=el('defs');
+    [['on','--link'],['wrong','--risk'],['miss','--evt'],['off','--line']].forEach(function(p){
+      var m=el('marker',{id:'sm-'+p[0],viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'});
+      m.appendChild(el('path',{d:'M0,0 L10,5 L0,10 z',style:'fill:var('+p[1]+')'}));defs.appendChild(m);
+    });
+    svg.appendChild(defs);
+    var used=EDGE.filter(function(e){return state.m==='asof'?live(e,state.d):live(e,LATEST);});
+    var truth=reach(EDGE.filter(function(e){return live(e,state.d);}));
+    var hit=reach(used);
+    EDGE.forEach(function(e){
+      var a=lay.pos[e.s],b=lay.pos[e.t],off=lay.off[e.s],on=used.indexOf(e)>=0,was=live(e,state.d);
+      var st=on&&was?'on':on?'wrong':was?'miss':'off',x1,y1,x2,y2,mx,my;
+      if(narrow){x1=a[0]+W/2;y1=a[1]+H;x2=b[0]+W/2+off;y2=b[1]-3;mx=lay.lab[e.s][0];my=lay.lab[e.s][1];}
+      else{x1=a[0]+W;y1=a[1]+H/2;x2=b[0]-3;y2=b[1]+H/2+off;mx=x1+(x2-x1)*0.42;my=y1+(y2-y1)*0.42;}
+      var color={on:'--link',wrong:'--risk',miss:'--evt',off:'--line'}[st];
+      svg.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,'marker-end':'url(#sm-'+st+')',style:'stroke:var('+color+');stroke-width:'+(st==='off'?1.4:2.2)+(st==='on'?'':';stroke-dasharray:5 4')}));
+      var note=st==='on'?'披露于 '+e.from:st==='wrong'?e.from+' 才披露':st==='miss'?'当时还在供货':(e.from>state.d.slice(0,7)?'尚未披露':'已终止');
+      svg.appendChild(el('text',{class:'sl','x':mx,'y':my-5,'text-anchor':'middle'},'占收入 '+Math.round(e.r*100)+'%'));
+      svg.appendChild(el('text',{class:'sl','x':mx,'y':my+10,'text-anchor':'middle'},note));
+    });
+    Object.keys(NODE).forEach(function(k){
+      var n=NODE[k],q=lay.pos[k],g=el('g',{class:'sn'}),isHit=hit[k]!==undefined;
+      var fill=k==='jia'?'--evt-soft':isHit?'--evt-soft':'--surface', stroke=k==='jia'||isHit?'--evt':'--line';
+      g.appendChild(el('rect',{x:q[0],y:q[1],width:W,height:H,rx:8,style:'fill:var('+fill+');stroke:var('+stroke+')'}));
+      g.appendChild(el('text',{class:'nm',x:q[0]+W/2,y:q[1]+21,'text-anchor':'middle'},n.name));
+      g.appendChild(el('text',{class:'sb',x:q[0]+W/2,y:q[1]+38,'text-anchor':'middle'},n.sub||('持仓 '+n.w+'%')));
+      svg.appendChild(g);
+    });
+    while(out.firstChild)out.removeChild(out.firstChild);
+    var keys=Object.keys(hit).sort(function(a,b){return NODE[b].w-NODE[a].w;});
+    var total=keys.reduce(function(s,k){return s+NODE[k].w;},0);
+    out.appendChild(h('span','lb','受影响的持仓合计'));
+    out.appendChild(h('span','big',total+'%'));
+    var ul=h('ul');
+    keys.forEach(function(k){
+      var li=h('li',null,NODE[k].name+'，持仓 '+NODE[k].w+'%');
+      var via=k==='ding'?'经乙声学传导，第二跳':'直接供货给甲手机';
+      li.appendChild(h('small',null,'收入影响约 '+pct(hit[k])+'，'+via));
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+    var more=keys.filter(function(k){return truth[k]===undefined;}).map(function(k){return NODE[k].name;});
+    var less=Object.keys(truth).filter(function(k){return hit[k]===undefined;}).map(function(k){return NODE[k].name;});
+    if(state.m==='today'&&(more.length||less.length)){
+      var tt=Object.keys(truth).reduce(function(s,k){return s+NODE[k].w;},0);
+      out.appendChild(h('p','warn','前视偏差：当时能知道的答案是 '+tt+'%。这张地图'+(more.length?'多算了'+more.join('、'):'')+(more.length&&less.length?'，':'')+(less.length?'漏算了'+less.join('、'):'')+'。'));
+    }else if(state.m==='today'){
+      out.appendChild(h('p',null,'这一天就是最新时点，当时的地图和今天的地图一样。换一个更早的日期再试。'));
+    }else{
+      out.appendChild(h('p',null,'庚银行和甲手机没有关系，所以不受影响。把地图换成今天的，看看会错在哪。'));
+    }
+  }
+  [].forEach.call(document.querySelectorAll('#sandfig .seg'),function(seg){
+    seg.addEventListener('click',function(ev){
+      var b=ev.target.closest('button');if(!b)return;
+      [].forEach.call(seg.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      if(b.dataset.d)state.d=b.dataset.d; if(b.dataset.m)state.m=b.dataset.m;
+      drawSand();
+    });
+  });
+  drawSand();
+  var rz;window.addEventListener('resize',function(){cancelAnimationFrame(rz);rz=requestAnimationFrame(drawSand);});
+
+
+  // 图表提示
+  var tip=document.createElement('div'); tip.className='tip'; tip.hidden=true; document.body.appendChild(tip);
+  function place(x,y){
+    var w=tip.offsetWidth, ht=tip.offsetHeight;
+    tip.style.left=Math.max(8,Math.min(x+14,window.innerWidth-w-8))+'px';
+    tip.style.top=Math.max(8,(y-ht-12<8? y+16 : y-ht-12))+'px';
+  }
+  document.addEventListener('pointermove',function(e){
+    var t=e.target.closest&&e.target.closest('[data-tip]');
+    if(!t){tip.hidden=true;return;}
+    tip.textContent=t.getAttribute('data-tip'); tip.hidden=false; place(e.clientX,e.clientY);
+  });
+  document.addEventListener('focusin',function(e){
+    var t=e.target.closest&&e.target.closest('[data-tip]');
+    if(!t)return;
+    tip.textContent=t.getAttribute('data-tip'); tip.hidden=false;
+    var r=t.getBoundingClientRect(); place(r.left+20,r.top);
+  });
+  document.addEventListener('focusout',function(){tip.hidden=true;});
+
+  // 目录路线：标出当前站和已走过的站
+  var items=[].slice.call(document.querySelectorAll('nav.toc li'));
+  var targets=items.map(function(li){return document.querySelector(li.querySelector('a').getAttribute('href'));});
+  function mark(){
+    var y=window.scrollY+160, cur=-1;
+    targets.forEach(function(t,i){if(t&&t.getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+    items.forEach(function(li,i){li.classList.toggle('done',i<cur);li.classList.toggle('here',i===cur);});
+  }
+  window.addEventListener('scroll',mark,{passive:true}); mark();
+
+  // 字体异步加载：先用系统字体显示，字体站连不上时不影响阅读
+  var f=document.createElement('link');f.rel='stylesheet';
+  f.href='https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap';
+  document.head.appendChild(f);
+})();
+</script>
+
+</body>
+</html>
