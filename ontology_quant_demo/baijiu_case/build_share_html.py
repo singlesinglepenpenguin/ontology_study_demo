@@ -192,7 +192,19 @@ OP = '\n' + h2('op', '从语义到行动：Palantir 的操作化本体') + '''
 <tr class="hl"><td class="nw">动能层（动词）</td><td>能做什么，谁能做，做完怎么记</td><td>研究员提交因子入库，组合经理批准后才能进模型；Agent 只能提议，不能批准</td></tr>
 <tr><td class="nw">动态层（推演）</td><td>如果这样做会怎样</td><td>假设某家供应商停产，组合暴露会变化多少</td></tr>
 </tbody></table></div>
-<p>重点是中间这一层。如果“批准”和“否决”都是有记录的操作，半年以后就能复盘：哪些被人工否决的信号后来赚了钱？很多团队缺的正是这份决策记录。对 Agent 来说，动词层也划定了权限边界：没有写进去的操作，它就做不了。</p>
+<h3>动能层举例：把“因子入库”写成一个操作</h3>
+<p>新因子在研究员手里时，只是一个研究结果。<b>入库</b>指它进入团队正式使用的多因子模型，开始影响真实组合的选股和权重。<b>组合经理</b>对组合的业绩和风险负责，所以因子能不能进模型，由组合经理决定。</p>
+<p>在本体里，“因子入库”是一个事先定义好的操作，每一步都有规定：</p>
+<div class="tbl" style="--tmin:600px"><table>
+<thead><tr><th>环节</th><th>规定</th><th>由谁执行</th></tr></thead>
+<tbody>
+<tr><td class="nw">发起</td><td>研究员，或替研究员工作的 Agent，提交入库申请</td><td class="nw"><span class="who who-man">研究员</span> <span class="who who-llm">Agent</span></td></tr>
+<tr><td class="nw">提交检查</td><td>必须附回测报告；回测使用时点数据；样本外表现达标。缺一项，申请提交不了</td><td class="nw"><span class="who who-code">程序检查</span></td></tr>
+<tr class="hl"><td class="nw">批准</td><td>只有组合经理能批准或否决，研究员和 Agent 都没有这个权限</td><td class="nw"><span class="who who-man">组合经理</span></td></tr>
+<tr><td class="nw">状态变化</td><td>批准后，因子状态从“研究中”变为“已上线”，下一次组合计算开始使用</td><td class="nw"><span class="who who-code">程序执行</span></td></tr>
+<tr><td class="nw">留痕</td><td>记录谁提交、依据哪份报告、谁批准或否决、什么时间</td><td class="nw"><span class="who who-code">程序记录</span></td></tr>
+</tbody></table></div>
+<p>有了这份记录，半年以后就能复盘：哪些被否决的因子，后来证明是有效的？很多团队缺的正是这份决策记录。对 Agent 来说，动能层也划定了权限边界：它能提交申请，不能批准；没有写进本体的操作，它做不了。</p>
 <p class="guide" style="margin-bottom:14px">三层的说法来自 Palantir <a class="pl" href="https://www.palantir.com/platforms/foundry/" target="_blank" rel="noopener">产品页</a>的 “semantic, kinetic, and dynamic elements”。官方文档详细讲的是前两层；把动态层理解为情景推演，是本文的解读 <span class="ev ev-i">本文判断</span>。</p>
 ''' + fix(seg(439, 443)) + '''
 <p class="remember"><span>要点</span>名词告诉 AI 业务里有什么。动词规定 AI 能做什么，做完留下什么记录。</p>
