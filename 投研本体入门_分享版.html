@@ -504,6 +504,9 @@ details.appx h3:first-of-type{margin-top:14px}
 <tr><td class="nw">留痕</td><td>记录谁提交、依据哪份报告、谁批准或否决、什么时间</td><td class="nw"><span class="who who-code">程序记录</span></td></tr>
 </tbody></table></div>
 <p>有了这份记录，半年以后就能复盘：哪些被否决的因子，后来证明是有效的？很多团队缺的正是这份决策记录。对 Agent 来说，动能层也划定了权限边界：它能提交申请，不能批准；没有写进本体的操作，它做不了。</p>
+<h3>动态层举例：假设一家供应商停产</h3>
+<p>动态层回答“如果这样做会怎样”，做法是在数据副本上推演。语义层已经记着这家供应商给谁供货、占多少，组合持有哪些公司；在副本上假设它停产，程序沿着供应关系找出受影响的下游公司，再对上持仓，算出组合暴露有多大。</p>
+<p>推演不改真实数据。看完结果如果要减仓，仍然通过动能层提交、由有权限的人批准。</p>
 <p class="guide" style="margin-bottom:14px">三层的说法来自 Palantir <a class="pl" href="https://www.palantir.com/platforms/foundry/" target="_blank" rel="noopener">产品页</a>的 “semantic, kinetic, and dynamic elements”。官方文档详细讲的是前两层；把动态层理解为情景推演，是本文的解读 <span class="ev ev-i">本文判断</span>。</p>
 <figure class="fig">
   <figcaption class="ttl">本体在哪一层：夹在数据和应用之间</figcaption>
