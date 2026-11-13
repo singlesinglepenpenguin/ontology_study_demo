@@ -1,0 +1,19 @@
+@prefix q:   <https://example.org/quant#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+# 1 声明一类东西
+q:因子实现  a owl:Class .
+
+# 2 声明一个属性，每个对象最多一个值
+q:使用时点数据  a owl:DatatypeProperty , owl:FunctionalProperty .
+
+# 3 写一条定义：使用时点数据为 true 的，就是时点口径实现
+q:时点口径实现  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty q:使用时点数据 ;
+    owl:hasValue true ] .
+
+# 4 三条数据：只写事实，不写它属于哪一类
+q:BTOP_聚源  a q:因子实现 ;  q:使用时点数据  true .
+q:BTOP_旧库  a q:因子实现 ;  q:使用时点数据  false .
+q:BTOP_某组  a q:因子实现 .

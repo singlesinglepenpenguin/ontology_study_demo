@@ -1,0 +1,10 @@
+@prefix q:  <https://example.org/quant#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# 每个因子实现都必须写明是否使用时点数据
+q:因子实现检查  a sh:NodeShape ;
+    sh:targetClass q:因子实现 ;
+    sh:property [
+        sh:path     q:使用时点数据 ;
+        sh:minCount 1 ;
+        sh:message  "缺少“使用时点数据”" ] .

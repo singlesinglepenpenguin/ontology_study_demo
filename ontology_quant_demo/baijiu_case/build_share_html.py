@@ -386,53 +386,10 @@ if hits:
     print("取数时必须遵守以下口径定义：")
     print(json.dumps(hits, ensure_ascii=False, indent=2))'''
 HOOK_CFG = json.dumps({'hooks': {'UserPromptSubmit': [{'hooks': [{'type': 'command', 'command': 'python3 hooks/inject_ontology.py'}]}]}}, ensure_ascii=False, indent=2)
+HERE_OWL = pathlib.Path(__file__).resolve().parent / 'owl_simple'
 TOOL_FULL = json.dumps(RT.tool_specs()[3], ensure_ascii=False, indent=2)
-TTL = '''@prefix q:    <https://example.org/quant#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix corp: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/> .
-
-# 类：复用 FIBO 的上市公司定义
-q:Company a owl:Class ;
-    rdfs:subClassOf corp:PubliclyHeldCompany .
-q:FactorImplementation a owl:Class .
-q:FundamentalDescriptor a owl:Class .
-
-# 属性：因子实现是否使用时点数据
-q:implements a owl:ObjectProperty ;
-    rdfs:domain q:FactorImplementation .
-q:usesPIT a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain q:FactorImplementation ;
-    rdfs:range  xsd:boolean .
-
-# 推理：基本面因子实现 = 实现了某个基本面描述符的因子实现
-q:FundamentalImpl owl:equivalentClass [
-    a owl:Class ;
-    owl:intersectionOf ( q:FactorImplementation
-        [ a owl:Restriction ;
-          owl:onProperty q:implements ;
-          owl:someValuesFrom q:FundamentalDescriptor ] ) ] .
-
-# 推理：时点口径实现 = 基本面因子实现 且 usesPIT 为 true
-q:PITImpl owl:equivalentClass [
-    a owl:Class ;
-    owl:intersectionOf ( q:FundamentalImpl
-        [ a owl:Restriction ;
-          owl:onProperty q:usesPIT ;
-          owl:hasValue true ] ) ] .'''
-SHACL = '''@prefix q:   <https://example.org/quant#> .
-@prefix sh:  <http://www.w3.org/ns/shacl#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-
-# 校验：每个基本面因子实现必须写明是否使用时点数据，且只能写一次
-q:FundamentalImplShape a sh:NodeShape ;
-    sh:targetClass q:FundamentalImpl ;
-    sh:property [
-        sh:path     q:usesPIT ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:boolean ] .'''
+TTL = (HERE_OWL / 'quant.ttl').read_text(encoding='utf-8').strip()
+SHACL = (HERE_OWL / 'shapes.ttl').read_text(encoding='utf-8').strip()
 
 LAND = '\n' + h2('land') + f'''
 <p>落地分两件事：先把本体<b>建出来</b>，再决定它<b>写成什么形式</b>、<b>怎么交给 Agent</b>。后两个是独立的选择。</p>
@@ -457,9 +414,19 @@ LAND = '\n' + h2('land') + f'''
 </div></div>
 <p>当概念有多层分类、需要机器自动推理，或者要在部门之间、机构之间共享时，再改用 OWL / Turtle 这类标准语言，并用 SHACL 做校验。这是公司级的数据治理工作，需要既懂业务又懂系统的人牵头。</p>
 <div class="rung t3"><div class="code">
-<span class="lb">quant.ttl：类、属性和推理规则（基于本仓库 quant_ext.ttl 整理）</span>{pre(TTL)}
-<span class="lb">shapes.ttl：SHACL 校验规则（摘自本仓库 shapes.ttl）</span>{pre(SHACL)}
+<span class="lb">quant.ttl：类、属性、定义和数据</span>{pre(TTL)}
+<span class="lb">shapes.ttl：SHACL 校验规则</span>{pre(SHACL)}
 </div></div>
+<p class="guide">读法：每句话都是“主语 谓语 宾语”；<code>a</code> 读作“是一个”；分号表示主语不变、接着说；句号表示一句结束；<code>q:</code> 是网址前缀的缩写。</p>
+<p>数据里没有人写“谁是时点口径实现”，交给推理机和校验器跑一遍，结果如下：</p>
+<div class="tbl" style="--tmin:600px"><table>
+<thead><tr><th>因子实现</th><th>数据里写了</th><th>推理机（OWL）</th><th>校验器（SHACL）</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code>BTOP_聚源</code></td><td>使用时点数据 = true</td><td>自动归为“时点口径实现”</td><td>通过</td></tr>
+<tr><td class="nw"><code>BTOP_旧库</code></td><td>使用时点数据 = false</td><td>不归入</td><td>通过</td></tr>
+<tr class="hl"><td class="nw"><code>BTOP_某组</code></td><td>没写</td><td>推不出来</td><td>报错：缺少“使用时点数据”</td></tr>
+</tbody></table></div>
+<p>OWL 负责推出“它是什么”，SHACL 负责检查“该写的有没有写”。</p>
 
 <h3>怎么交给 Agent：看出错的代价</h3>
 <div class="tbl" style="--tmin:640px"><table>

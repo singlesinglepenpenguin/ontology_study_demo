@@ -797,53 +797,46 @@ if hits:
 </div></div>
 <p>当概念有多层分类、需要机器自动推理，或者要在部门之间、机构之间共享时，再改用 OWL / Turtle 这类标准语言，并用 SHACL 做校验。这是公司级的数据治理工作，需要既懂业务又懂系统的人牵头。</p>
 <div class="rung t3"><div class="code">
-<span class="lb">quant.ttl：类、属性和推理规则（基于本仓库 quant_ext.ttl 整理）</span><pre><code>@prefix q:    &lt;https://example.org/quant#&gt; .
-@prefix owl:  &lt;http://www.w3.org/2002/07/owl#&gt; .
-@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
-@prefix xsd:  &lt;http://www.w3.org/2001/XMLSchema#&gt; .
-@prefix corp: &lt;https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/&gt; .
+<span class="lb">quant.ttl：类、属性、定义和数据</span><pre><code>@prefix q:   &lt;https://example.org/quant#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
 
-# 类：复用 FIBO 的上市公司定义
-q:Company a owl:Class ;
-    rdfs:subClassOf corp:PubliclyHeldCompany .
-q:FactorImplementation a owl:Class .
-q:FundamentalDescriptor a owl:Class .
+# 1 声明一类东西
+q:因子实现  a owl:Class .
 
-# 属性：因子实现是否使用时点数据
-q:implements a owl:ObjectProperty ;
-    rdfs:domain q:FactorImplementation .
-q:usesPIT a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain q:FactorImplementation ;
-    rdfs:range  xsd:boolean .
+# 2 声明一个属性，每个对象最多一个值
+q:使用时点数据  a owl:DatatypeProperty , owl:FunctionalProperty .
 
-# 推理：基本面因子实现 = 实现了某个基本面描述符的因子实现
-q:FundamentalImpl owl:equivalentClass [
-    a owl:Class ;
-    owl:intersectionOf ( q:FactorImplementation
-        [ a owl:Restriction ;
-          owl:onProperty q:implements ;
-          owl:someValuesFrom q:FundamentalDescriptor ] ) ] .
+# 3 写一条定义：使用时点数据为 true 的，就是时点口径实现
+q:时点口径实现  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty q:使用时点数据 ;
+    owl:hasValue true ] .
 
-# 推理：时点口径实现 = 基本面因子实现 且 usesPIT 为 true
-q:PITImpl owl:equivalentClass [
-    a owl:Class ;
-    owl:intersectionOf ( q:FundamentalImpl
-        [ a owl:Restriction ;
-          owl:onProperty q:usesPIT ;
-          owl:hasValue true ] ) ] .</code></pre>
-<span class="lb">shapes.ttl：SHACL 校验规则（摘自本仓库 shapes.ttl）</span><pre><code>@prefix q:   &lt;https://example.org/quant#&gt; .
-@prefix sh:  &lt;http://www.w3.org/ns/shacl#&gt; .
-@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+# 4 三条数据：只写事实，不写它属于哪一类
+q:BTOP_聚源  a q:因子实现 ;  q:使用时点数据  true .
+q:BTOP_旧库  a q:因子实现 ;  q:使用时点数据  false .
+q:BTOP_某组  a q:因子实现 .</code></pre>
+<span class="lb">shapes.ttl：SHACL 校验规则</span><pre><code>@prefix q:  &lt;https://example.org/quant#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
 
-# 校验：每个基本面因子实现必须写明是否使用时点数据，且只能写一次
-q:FundamentalImplShape a sh:NodeShape ;
-    sh:targetClass q:FundamentalImpl ;
+# 每个因子实现都必须写明是否使用时点数据
+q:因子实现检查  a sh:NodeShape ;
+    sh:targetClass q:因子实现 ;
     sh:property [
-        sh:path     q:usesPIT ;
+        sh:path     q:使用时点数据 ;
         sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:boolean ] .</code></pre>
+        sh:message  "缺少“使用时点数据”" ] .</code></pre>
 </div></div>
+<p class="guide">读法：每句话都是“主语 谓语 宾语”；<code>a</code> 读作“是一个”；分号表示主语不变、接着说；句号表示一句结束；<code>q:</code> 是网址前缀的缩写。</p>
+<p>数据里没有人写“谁是时点口径实现”，交给推理机和校验器跑一遍，结果如下：</p>
+<div class="tbl" style="--tmin:600px"><table>
+<thead><tr><th>因子实现</th><th>数据里写了</th><th>推理机（OWL）</th><th>校验器（SHACL）</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code>BTOP_聚源</code></td><td>使用时点数据 = true</td><td>自动归为“时点口径实现”</td><td>通过</td></tr>
+<tr><td class="nw"><code>BTOP_旧库</code></td><td>使用时点数据 = false</td><td>不归入</td><td>通过</td></tr>
+<tr class="hl"><td class="nw"><code>BTOP_某组</code></td><td>没写</td><td>推不出来</td><td>报错：缺少“使用时点数据”</td></tr>
+</tbody></table></div>
+<p>OWL 负责推出“它是什么”，SHACL 负责检查“该写的有没有写”。</p>
 
 <h3>怎么交给 Agent：看出错的代价</h3>
 <div class="tbl" style="--tmin:640px"><table>
