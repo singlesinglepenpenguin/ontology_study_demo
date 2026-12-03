@@ -4,7 +4,7 @@ import re,json,html,shutil
 ROOT=Path(__file__).resolve().parent
 BASE=ROOT.parent
 source=BASE/'reference/Palantir本体论与量化事件驱动.html'
-target=BASE/'ontology-quant-roadshow.html'
+target=BASE/'ontology-quant-roadshow-v2.html'
 esc=html.escape
 src=source.read_text()
 parts=re.split(r'(?=<h2 id=")',src)
@@ -269,4 +269,4 @@ body=re.sub(r'第 (0[1-9]) 节',lambda m:'第 '+{'01':'01','02':'04','03':'05','
 from roadshow_editor import apply_revision
 body=apply_revision(body)
 shutil.copyfile(source,target);target.chmod(target.stat().st_mode|0o200);target.write_text(body)
-print('已生成',target.name,'；贯穿同一投资—因子研究，嵌入 6 段实际运行结果与数据库明细。')
+print('已生成',target.name,'；v2：精简前置案例，集中讲解 OWL 与最小落地路径。')

@@ -18,6 +18,16 @@ def schema(name, description, properties=None, required=None):
 
 STRING = {'type': 'string'}
 TOOLS = [
+    schema('get_unlock_case_contract', '读取第6站真实解禁案例的范围、观察日期、对象关系和计算规则。仅两份核对过的历史公告，解禁不等于减持。'),
+    schema('query_unlock_calendar', '按观察日期筛选本例未来30自然日的已披露解禁公告，实际核对聚源与公告并计算股东合计和总股本占比。as_of必填；metric只支持unlock_ratio、unlock_shares；stock_code可选。返回公式、股东和公告链接。',
+           {'as_of': STRING, 'metric': STRING, 'stock_code': STRING}, ['as_of']),
+    schema('get_factor_lab_contract', '查询真实聚源日行情因子研究的本体约束、默认配方与真实快照；新建动量/反转及回测首先调用本工具。'),
+    schema('validate_factor_spec', '构建并校验因子配方。spec_json 为配方 JSON 字符串，支持窗口、跳过期、方向、分组、成本与日期；执行 SHACL，失败不得回测。',
+           {'spec_json': STRING}, ['spec_json']),
+    schema('run_factor_backtest', '使用真实 JY 本地 Parquet 实际计算因子、分组组合与基准、逐笔扣费、持仓漂移及 IC；本轮必须先校验相同 spec_json。只写本地结果，源库无写入。',
+           {'spec_json': STRING}, ['spec_json']),
+    schema('inspect_factor_run', '查询已完成的真实因子研究；可按证券和信号日期追查输入端点、重算值和下一交易日成交记录。',
+           {'report_ref': STRING, 'security_id': STRING, 'signal_date': STRING}, ['report_ref']),
     schema('list_factors', '查询本体目录中真实登记且可计算的因子；区分指标与计算实现，不虚构目录之外的因子。'),
     schema('get_factor_definition', '从本体主动查询 RSTR 的含义、公式、窗口、两套 C1 复权配置、数据引用、函数入口。计算前必须查询。',
            {'factor_id': STRING}, ['factor_id']),
@@ -34,11 +44,18 @@ TOOLS = [
 LABELS = dict(list_factors='查询因子目录', get_factor_definition='读取 RSTR 计算口径',
               get_research_scope='确认股票池与研究时间', query_events='按时间查询事件并检查复权处理',
               calculate_momentum='重算五年月度动量并比较配置', inspect_stock_window='追查单只股票的输入与事件')
+LABELS.update(get_factor_lab_contract='查询真实因子研究规范与快照', validate_factor_spec='执行本体配方校验',
+              run_factor_backtest='运行真实行情因子与组合回测', inspect_factor_run='核对真实因子运行证据')
+LABELS.update(get_unlock_case_contract='读取解禁案例规则', query_unlock_calendar='核对公告并计算解禁规模')
 
 
 class QuantTools:
     def __init__(self):
+        from factor_lab.tools import FactorLabTools
+        from factor_lab.ontology import CONTRACT
+        self.factor_lab = FactorLabTools()
         self.graph = Graph().parse(ROOT / 'outputs/batch_catalog.ttl', format='turtle')
+        self.graph.parse(CONTRACT, format='turtle')
         self.configs, self.tables = resolve_catalog(self.graph)
         self.definition_read = False
         self.scope_read = False
@@ -48,11 +65,13 @@ class QuantTools:
         factors = sorted(set(self.graph.objects(None, Q.implements)))
         return dict(factors=[dict(id=str(f).split('#')[-1], name=str(self.graph.value(f, RDFS.label) or f),
                                  implementations=sorted(str(i).split('#')[-1] for i in self.graph.subjects(Q.implements, f))) for f in factors],
-                    note='本 Demo 仅登记 RSTR 一个可计算指标，有 RSTR_JY / RSTR_TS 两套实现。')
+                    real_data_factor=dict(id='LocalMomentum', source='JY', tool='get_factor_lab_contract',
+                                          meaning='可配置日频动量/反转，真实数据及分组回测'),
+                    note='RSTR_JY / RSTR_TS 为旧模拟演示；LocalMomentum 为真实 JY 日行情研究，分别使用各自数据与工具。')
 
     def get_factor_definition(self, factor_id):
         if factor_id != 'RSTR':
-            raise ValueError('本目录仅支持 RSTR；请先查询 list_factors')
+            raise ValueError('旧示例口径只支持 RSTR；真实数据因子使用 get_factor_lab_contract')
         self.definition_read = True
         return dict(factor_id='RSTR', meaning='以历史收益信息描述动量；本例使用简单价格比，不复刻 CNE6 RSTR。',
                     formula='调整后末价 / 调整后初价 - 1', configurations=self.configs,
@@ -128,6 +147,12 @@ class QuantTools:
     def call(self, name, arguments):
         if name not in LABELS or not isinstance(arguments, dict):
             raise ValueError('未知业务工具')
+        if name in {'get_unlock_case_contract', 'query_unlock_calendar'}:
+            from unlock_case.runtime import call
+            return call(name, arguments)
+        from factor_lab.tools import NAMES
+        if name in NAMES:
+            return self.factor_lab.call(name, arguments)
         if name in ['list_factors', 'get_factor_definition']:
             return getattr(self, name)(**arguments)
         db = Session(str(DB_PATH))

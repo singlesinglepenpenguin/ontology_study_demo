@@ -11,6 +11,7 @@ from rdflib import RDF, RDFS, OWL, URIRef
 
 from batch_research import ROOT, Q
 from chat_tools import QuantTools, TOOLS
+from presentation import public_data, public_text, internal_run
 
 FRAMEWORK_ROOT = ROOT.parent / 'ontopilot_supplier'
 if not (FRAMEWORK_ROOT / 'ontopilot/runtime.py').exists():
@@ -57,8 +58,8 @@ class RDFObjectStore:
                 if not any(value in allowed for value in actual_values):
                     return False
             return True
-        return [{k: v for k, v in r.items() if properties is None or k in properties}
-                for r in self.records(object_type) if matches(r)]
+        return public_data([{k: v for k, v in r.items() if properties is None or k in properties}
+                for r in self.records(object_type) if matches(r)])
 
     def count(self, object_type, filters=None):
         return len(self.query(object_type, filters))
@@ -124,12 +125,15 @@ class QuantContext(ContextBuilder):
                               'links': {k: v.target for k, v in self.schema.get_object_type(name).links.items()}}
                        for name in self.schema.object_type_names}
         # Describe the real catalog without marking any function as called.
-        return ('当前领域：量化研究；数据为模拟。身份来自服务端，角色为 ' + role +
+        return ('当前领域：量化研究；旧 RSTR 数据为模拟，LocalMomentum 使用真实 JY 本地 Parquet。身份来自服务端，角色为 ' + role +
                 '\n[本体对象、属性与关系]\n' + json.dumps(definitions, ensure_ascii=False) +
                 '\n[目录中的配置与数据引用]\n' + json.dumps(dict(configurations=self.service.configs, datasets=self.service.tables), ensure_ascii=False) +
                 '\n[业务工具调用约定]\n通过 call_function(function_name, params) 调用登记的量化业务函数。'
                 'object_query 查询 RDF 目录对象；行情和因子值通过业务函数访问 ClickHouse。'
-                '上下文不替代本轮查询；计算前仍须调用定义、范围和事件函数。当前没有可执行的业务 Action。')
+                '上下文不替代本轮查询；旧模拟计算须查询定义、范围和事件。'
+                '真实因子构建与回测先 get_factor_lab_contract，再 validate_factor_spec，通过后 run_factor_backtest。'
+                '解禁案例先 get_unlock_case_contract，再 query_unlock_calendar；只支持已核对的两份历史公告。'
+                '真实研究只读本地Parquet并写本地运行文件，不能修改源数据库。当前没有可执行的业务 Action。')
 
 
 class QuantFunctions(FunctionRegistry):
@@ -147,9 +151,12 @@ class QuantFunctions(FunctionRegistry):
                         raise ValueError('缺少必填参数：' + ', '.join(spec['required']))
                     if any(not isinstance(v, str) for v in params.values()):
                         raise TypeError('本例业务参数必须为字符串')
-                    return service.call(name, params)
+                    if name == 'inspect_factor_run':
+                        params = {**params, 'run_id': internal_run(params['report_ref'])}
+                        params.pop('report_ref')
+                    return public_data(service.call(name, params))
                 except (ValueError, TypeError, KeyError, AssertionError) as exc:
-                    return {'status': 'error', 'error': str(exc)}
+                    return {'status': 'error', 'error': public_text(str(exc))}
             return execute
 
         self._fns = {name: handler(name) for name in schema.function_names}

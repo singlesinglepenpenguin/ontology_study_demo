@@ -7,6 +7,7 @@ import uuid
 
 from quant_runtime import build_runtime, agent_tools
 from chat_tools import LABELS
+from presentation import public_text
 from ontopilot.agent import create_agent_graph
 from ontopilot.llm import create_llm_from_config
 from ontopilot.prompt import PromptBuilder
@@ -30,6 +31,7 @@ async def stream_agent(messages, domain_prompt, tool_lock, *, llm=None, runtime=
     context = runtime.build_context(user_id, 'researcher', '', turn_id)
     prompt = PromptBuilder(runtime._schema, runtime._governance).build_system_prompt(
         'researcher', '', context, runtime._schema.function_names, [])
+    prompt = public_text(prompt)
     prompt += ('\n[量化领域约定]\n' + domain_prompt +
                '\n以上提到的 list_factors 等名称均为登记的业务函数，'
                '通过 call_function(function_name="对应名称", params={...}) 调用。'
@@ -38,7 +40,7 @@ async def stream_agent(messages, domain_prompt, tool_lock, *, llm=None, runtime=
     conversation = [SystemMessage(content=prompt)]
     for m in messages:
         cls = HumanMessage if m['role'] == 'user' else AIMessage
-        conversation.append(cls(content=m['content']))
+        conversation.append(cls(content=public_text(m['content'])))
     graph = create_agent_graph(llm, tools, serialize_tools=True, require_first_tool=True)
     state = dict(messages=conversation, user_id=user_id, role='researcher', warehouse_id='',
                  turn_id=turn_id, awaiting_confirmation=False, pending_action=None)

@@ -1,5 +1,41 @@
 # 本体论与量化研究：可运行 Demo
 
+## 第6站真实案例：解禁不等于减持
+
+打开本地服务的 `/cases/unlock`（默认教学服务为 `http://127.0.0.1:8012/cases/unlock`）。使用凌云光、天岳先进两份真实公告及只读下载的聚源解禁汇总、股东明细，程序核对公告后重新加总股数、计算占总股本比例。
+
+- 观察日2025-07-04：两项已收录安排，占比分别48.5442%、30.0906%。切到2025-06-30：只显示本例已经披露的凌云光公告。
+- “看计算与公告依据”展示股东、公式、分母与公告页码；PDF已下载到本机，可离线核对。
+- “试算预计卖出量”真实调用后端并被拒绝。解禁公告不能替代减持计划或实际成交，未知不填零。
+- 固定两家公司、两份公告，不是全市场日历。当前聚源记录用原始公告逐项复核，不代表完整历史数据版本重放；此前其他公告和承诺履行未在本例核验。
+
+从本目录运行 `.venv/bin/python -m unlock_case.prepare_data` 复用或下载真实输入，`.venv/bin/python -m unlock_case.runtime --as-of 2025-07-04` 直接计算；网页与Agent使用同一实现。Agent已登记 `get_unlock_case_contract` 和 `query_unlock_calendar`。可提问“运行第6站解禁案例，核对股东并计算占比，解释是否等于卖出量”。
+
+数据抓取只沿用现有聚源只读连接，不修改线上数据或文件。`unlock_case/documents.json` 是人工对照原始公告录入的事实与页码；程序再验证PDF中的关键字段及聚源记录，不能将其描述成全自动文档理解。`contract.json` 保存对象、关系、指标及日期规则，运行层执行校验与计算。源教学《投研本体入门.html》不修改。
+
+验证：`.venv/bin/python -m unittest test_unlock_case -v`，覆盖真实数据对账、披露日期、未知与零的区别、错误单位和重复记录、卖出量拦截、网页接口及共享Agent运行层分派。浏览器实点与真实模型调用记录仅保存在本地维护目录。
+
+## 第8站真实数据因子扩展
+
+现已补充 **真实 JY 数据 → 本体配方校验 → 因子构建 → 组合回测 → Agent 解释与证据追查**。真实案例使用聚源日行情和停牌状态，全部下载后在本地 Parquet 上计算；线上数据库只读，不创建回测数据库。
+
+从本目录运行：
+
+```bash
+uv pip install --python .venv/bin/python -r requirements-factor-lab.txt
+.venv/bin/python -m factor_lab.prepare_data  # 首次取数；本机已有完整快照则跳过
+.venv/bin/python -m factor_lab --spec factor_lab/examples/momentum.json
+.venv/bin/python -m factor_lab --spec factor_lab/examples/reversal.json
+export all_proxy=http://127.0.0.1:7897
+.venv/bin/python chat_app.py --port 8012
+```
+
+打开 http://127.0.0.1:8012 ，点击“构建动量并回测”。本机现有密钥沿用原 `.env`。本地计算不需要模型密钥或联网；首次在线取数依赖已经授权的交运 SDK 数据链路，换机器应配置自己的只读数据入口。
+
+完整的使用、设计依据、数据链路、验收与课堂讲解见 [真实数据因子教学案例](factor_lab/README.md)。模型真实调用记录见 [factor_lab_agent.json](outputs/factor_lab_agent.json)。固定12只存续样本、当前版本后复权、交易近似和假设成本均写入每次研究报告；不能把教学回测当成全市场投资验证。
+
+以下内容介绍原来的 **模拟 RSTR 路演示例**，它与新增真实数据案例使用独立输入和入口。
+
 本体登记统一的 RSTR 方法、配置、数据引用和工具。程序对 240 只模拟股票计算五年月度动量，保存全量数值，只向调用方返回汇总和差异样本；追问 StockA 时，再取出它的 13 点窗口和分红依据。
 
 所有证券、行情、事件和数据商标签均为模拟。公式为简单价格比，不复刻 CNE6 RSTR。离线计算无需 API Key；对话应用复用同仓库 `ontopilot_supplier/ontopilot` 的 Agent 框架，真实调用 DeepSeek 和本地业务工具，不连接 Palantir 或交易系统。

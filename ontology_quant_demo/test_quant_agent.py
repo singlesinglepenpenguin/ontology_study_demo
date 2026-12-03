@@ -56,7 +56,8 @@ class FrameworkIntegration(unittest.TestCase):
         self.assertIs(type(self.runtime), OntologyRuntime)
         self.assertTrue(Path(inspect.getfile(OntologyRuntime)).is_relative_to(FRAMEWORK_ROOT))
         data = self.runtime.query('test', 'researcher', 'Dataset', {'id': 'MonthlyPrices'}, None, None, 'test')
-        self.assertEqual(data[0]['storageTable'], 'batch_study.market_price')
+        self.assertEqual(data[0]['id'], 'MonthlyPrices')
+        self.assertNotIn('storageTable', data[0])
         with self.assertRaises(PermissionError):
             self.runtime.call_function('test', 'viewer', 'list_factors', {}, 'test')
         tools = agent_tools(self.runtime, 'test')

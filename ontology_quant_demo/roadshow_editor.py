@@ -471,8 +471,8 @@ def refine_facts(chapters):
 
 
 def apply_revision(body):
-    from single_story import build_story
-    return build_story(body)
+    from roadshow_presentation import build_roadshow
+    return build_roadshow()
 
 
 def factor_map_figure():
