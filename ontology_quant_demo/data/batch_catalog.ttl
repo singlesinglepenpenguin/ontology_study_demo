@@ -1,0 +1,31 @@
+@prefix q: <https://example.org/quant#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 仅登记目录与调用约定，批量行情、股票池成员、事件和因子值保存在数据表。
+q:ResearchPool a q:SecurityUniverse ; rdfs:label "240 只模拟股票的固定研究池" ;
+    q:storageTable "batch_study.universe_member" ; q:memberCount 240 .
+q:MonthlyPrices a q:Dataset ; q:storageTable "batch_study.market_price" ;
+    q:snapshotId "M1" ; q:frequency "calendar_month_end" ;
+    q:dateField "observation_date" ; q:valueField "raw_close" ;
+    q:versionField "input_snapshot_id" ;
+    q:description "模拟日历月末观测，不是真实交易日行情；M1 是本次完整输入快照。" .
+q:CorporateEvents a q:Dataset ; q:storageTable "batch_study.corporate_event" ;
+    q:snapshotId "M1" ; q:securityField "security_id" ; q:dateField "effective_date" .
+q:BatchFactorValues a q:Dataset ; q:storageTable "batch_study.factor_value" ;
+    q:snapshotId "M1" ; q:description "按证券、观测日期、实现、配置和输入快照保存因子值，不逐值写入图谱。" .
+q:SimpleMomentumTool a q:CalculationTool ;
+    q:entrypoint "simple_momentum_v1" ; q:lookbackIntervals 12 ;
+    q:requiresDataset q:MonthlyPrices, q:CorporateEvents ;
+    q:producesDataset q:BatchFactorValues ;
+    q:description "每个窗口取 13 个连续月度点；按登记的复权方式处理窗口内分红，再计算末价/初价-1。" .
+q:BatchCompareTool a q:ResearchTool ; q:entrypoint "compare_implementations" ;
+    q:usesCalculationTool q:SimpleMomentumTool ; q:usesUniverse q:ResearchPool .
+q:StockEvidenceTool a q:ResearchTool ; q:entrypoint "inspect_stock_window" ;
+    q:requiresDataset q:MonthlyPrices, q:CorporateEvents, q:BatchFactorValues .
+q:RSTR_JY q:calculationTool q:SimpleMomentumTool .
+q:RSTR_TS q:calculationTool q:SimpleMomentumTool .
+q:BatchC1JY a q:ImplementationConfiguration ; q:configurationOf q:RSTR_JY ;
+    q:configId "C1" ; q:configuredAdjustment q:RatioAdj ; q:functionVersion "simple_momentum_v1" .
+q:BatchC1TS a q:ImplementationConfiguration ; q:configurationOf q:RSTR_TS ;
+    q:configId "C1" ; q:configuredAdjustment q:DiffAdj ; q:functionVersion "simple_momentum_v1" .

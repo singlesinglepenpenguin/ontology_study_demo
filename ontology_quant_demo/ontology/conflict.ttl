@@ -1,0 +1,3 @@
+@prefix q: <https://example.org/quant#> .
+# 与原数据 DiffAdj 冲突：adjustment 为函数属性，两个取值明确互不相同。
+q:RSTR_TS q:adjustment q:RatioAdj .

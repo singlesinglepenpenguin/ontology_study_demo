@@ -1,0 +1,4 @@
+chDB：负面客户事件沿 supplies_to 反向传到供应商，事件和关系都按时点过滤。
+CO-B | E-CUSTOMER | shock=-0.060000
+排除：CO-C 的关系尚未披露；CO-D 的关系已失效；E-FUTURE 尚未知。
+E-CUSTOMER 的后续修订幅度 0.4 未泄漏；时点内版本幅度为 0.2。

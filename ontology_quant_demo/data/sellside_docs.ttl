@@ -1,0 +1,194 @@
+@prefix q: <https://example.org/quant#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+q:DOC-01 a q:Document ;
+    q:analyst "BrokerA研究员（虚构）" ;
+    q:announceTime "2025-06-02T09:10:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-01 ;
+    q:broker q:BrokerA ;
+    q:docType "微信群点评" ;
+    q:knowledgeTime "2025-06-02T09:10:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-A 2025A profit 预计为 2.0 亿元，观点偏正面。" .
+
+q:DOC-02 a q:Document ;
+    q:analyst "BrokerB研究员（虚构）" ;
+    q:announceTime "2025-06-02T10:20:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-02 ;
+    q:broker q:BrokerB ;
+    q:docType "电话会纪要" ;
+    q:knowledgeTime "2025-06-02T10:20:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-A 2025A profit 预计为 2.0 亿元，观点偏正面。" .
+
+q:DOC-03 a q:Document ;
+    q:analyst "BrokerC研究员（虚构）" ;
+    q:announceTime "2025-06-02T11:30:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-03 ;
+    q:broker q:BrokerC ;
+    q:docType "深度报告" ;
+    q:knowledgeTime "2025-06-02T11:30:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-A 2025A profit 预计为 2.8 亿元，观点偏正面。" .
+
+q:DOC-04 a q:Document ;
+    q:analyst "BrokerA研究员（虚构）" ;
+    q:announceTime "2025-06-03T10:00:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-04 ;
+    q:broker q:BrokerA ;
+    q:docType "调研纪要" ;
+    q:knowledgeTime "2025-06-03T10:00:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-A 2025A profit 预计为 2.0 亿元，观点偏正面。" .
+
+q:DOC-05 a q:Document ;
+    q:analyst "BrokerB研究员（虚构）" ;
+    q:announceTime "2025-06-02T09:00:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-05 ;
+    q:broker q:BrokerB ;
+    q:docType "微信群点评" ;
+    q:knowledgeTime "2025-06-02T09:00:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-B 2025A revenue 预计为 10.0 亿元，观点偏正面。" .
+
+q:DOC-06 a q:Document ;
+    q:analyst "BrokerA研究员（虚构）" ;
+    q:announceTime "2025-06-02T10:00:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-06 ;
+    q:broker q:BrokerA ;
+    q:docType "电话会纪要" ;
+    q:knowledgeTime "2025-06-02T10:00:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-B 2025A revenue 预计为 10.0 亿元，观点偏正面。" .
+
+q:DOC-07 a q:Document ;
+    q:analyst "BrokerC研究员（虚构）" ;
+    q:announceTime "2025-06-03T10:00:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-07 ;
+    q:broker q:BrokerC ;
+    q:docType "调研纪要" ;
+    q:knowledgeTime "2025-06-03T10:00:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-B 2025A revenue 预计为 10.0 亿元，观点偏正面。" .
+
+q:DOC-08 a q:Document ;
+    q:analyst "BrokerC研究员（虚构）" ;
+    q:announceTime "2025-06-02T08:00:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-08 ;
+    q:broker q:BrokerC ;
+    q:docType "深度报告" ;
+    q:knowledgeTime "2025-06-02T08:00:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-A 2025A revenue 预计为 12.0 亿元，观点偏正面。" .
+
+q:DOC-09 a q:Document ;
+    q:analyst "BrokerB研究员（虚构）" ;
+    q:announceTime "2025-06-02T11:00:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-09 ;
+    q:broker q:BrokerB ;
+    q:docType "电话会纪要" ;
+    q:knowledgeTime "2025-06-02T11:00:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-A 2025A revenue 预计为 12.0 亿元，观点偏正面。" .
+
+q:DOC-10 a q:Document ;
+    q:analyst "BrokerA研究员（虚构）" ;
+    q:announceTime "2025-06-03T11:00:00+08:00"^^xsd:dateTime ;
+    q:asserts q:CLAIM-10 ;
+    q:broker q:BrokerA ;
+    q:docType "微信群点评" ;
+    q:knowledgeTime "2025-06-03T11:00:00+08:00"^^xsd:dateTime ;
+    q:originalText "教学模拟：CO-A 2025A revenue 预计为 12.0 亿元，观点偏正面。" .
+
+q:CLAIM-01 a q:Claim ;
+    q:about q:E-A-PROFIT ;
+    q:company q:CO-A ;
+    q:direction "positive" ;
+    q:metric "profit" ;
+    q:period "2025A" ;
+    q:value 2.0 .
+
+q:CLAIM-02 a q:Claim ;
+    q:about q:E-A-PROFIT ;
+    q:company q:CO-A ;
+    q:direction "positive" ;
+    q:metric "profit" ;
+    q:period "2025A" ;
+    q:value 2.0 .
+
+q:CLAIM-03 a q:Claim ;
+    q:about q:E-A-PROFIT ;
+    q:company q:CO-A ;
+    q:direction "positive" ;
+    q:metric "profit" ;
+    q:period "2025A" ;
+    q:value 2.8 .
+
+q:CLAIM-04 a q:Claim ;
+    q:about q:E-A-PROFIT ;
+    q:company q:CO-A ;
+    q:direction "positive" ;
+    q:metric "profit" ;
+    q:period "2025A" ;
+    q:value 2.0 .
+
+q:CLAIM-05 a q:Claim ;
+    q:about q:E-B-REVENUE ;
+    q:company q:CO-B ;
+    q:direction "positive" ;
+    q:metric "revenue" ;
+    q:period "2025A" ;
+    q:value 10.0 .
+
+q:CLAIM-06 a q:Claim ;
+    q:about q:E-B-REVENUE ;
+    q:company q:CO-B ;
+    q:direction "positive" ;
+    q:metric "revenue" ;
+    q:period "2025A" ;
+    q:value 10.0 .
+
+q:CLAIM-07 a q:Claim ;
+    q:about q:E-B-REVENUE ;
+    q:company q:CO-B ;
+    q:direction "positive" ;
+    q:metric "revenue" ;
+    q:period "2025A" ;
+    q:value 10.0 .
+
+q:CLAIM-08 a q:Claim ;
+    q:about q:E-A-REVENUE ;
+    q:company q:CO-A ;
+    q:direction "positive" ;
+    q:metric "revenue" ;
+    q:period "2025A" ;
+    q:value 12.0 .
+
+q:CLAIM-09 a q:Claim ;
+    q:about q:E-A-REVENUE ;
+    q:company q:CO-A ;
+    q:direction "positive" ;
+    q:metric "revenue" ;
+    q:period "2025A" ;
+    q:value 12.0 .
+
+q:CLAIM-10 a q:Claim ;
+    q:about q:E-A-REVENUE ;
+    q:company q:CO-A ;
+    q:direction "positive" ;
+    q:metric "revenue" ;
+    q:period "2025A" ;
+    q:value 12.0 .
+
+q:BrokerB a <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/BrokerageFirm> ;
+    rdfs:label "乙证券（虚构）" .
+
+q:BrokerC a <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/BrokerageFirm> ;
+    rdfs:label "丙证券（虚构）" .
+
+q:CO-B a q:Company ;
+    rdfs:label "示例公司B（虚构）" .
+
+q:E-A-REVENUE a q:Event .
+
+q:E-B-REVENUE a q:Event .
+
+q:BrokerA a <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/BrokerageFirm> ;
+    rdfs:label "甲证券（虚构）" .
+
+q:E-A-PROFIT a q:Event .
+
+q:CO-A a q:Company ;
+    rdfs:label "示例公司A（虚构）" .

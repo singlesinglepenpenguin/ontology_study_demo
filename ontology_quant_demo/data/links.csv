@@ -1,0 +1,4 @@
+src_id,link_type,dst_id,role,weight,valid_from,valid_to,disclosed_at
+CO-B,supplies_to,CO-A,supplier,0.3,2025-01-01,2025-12-31,2025-04-01 10:00:00
+CO-C,supplies_to,CO-A,supplier,0.5,2025-01-01,2025-12-31,2025-06-04 10:00:00
+CO-D,supplies_to,CO-A,supplier,0.1,2024-01-01,2024-12-31,2024-04-01 10:00:00

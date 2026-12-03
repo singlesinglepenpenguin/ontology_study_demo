@@ -1,0 +1,14 @@
+HermiT：根据逻辑公理自动归类；未填写字段不等于逻辑矛盾。
+正常图：一致。
+RSTR_JY: PriceImpl
+RSTR_TS: PriceImpl
+RSTR_LEGACY: PriceImpl
+BTOP_JY_PIT: FundamentalImpl, PITImpl
+BTOP_TS_LATEST: FundamentalImpl, NonPITImpl
+BTOP_TEAM_X: FundamentalImpl
+Value composedOf BTOP: True
+RSTR_JY contributesTo MomentumFactor: True
+RSTR_JY contributesTo Momentum: True
+RSTR_LEGACY：无显式复权方式，仍一致；未知值未被补造为一个已命名取值。
+BTOP_TEAM_X：PIT 与 NonPIT 均未被推出，不能当作已合规。
+注入 conflict.ttl：不一致（函数属性 + 明确不同的两个复权值）。

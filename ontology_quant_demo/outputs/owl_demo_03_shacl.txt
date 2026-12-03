@@ -1,0 +1,5 @@
+先做 OWL RL 类型推理，再用 SHACL 检查显式数据的完整性。
+Conforms: False
+BTOP_TEAM_X | 缺少 usesPIT | MinCountConstraintComponent
+RSTR_LEGACY | 缺少 adjustment | MinCountConstraintComponent
+违规数量: 2

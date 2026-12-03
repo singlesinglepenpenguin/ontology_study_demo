@@ -1,0 +1,29 @@
+@prefix q: <https://example.org/quant#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 全部为示例对象，无真实股票代码，不声称是实时指数成分或行业分类。
+q:X研究员 a q:Researcher ; rdfs:label "X研究员（模拟）" ;
+    q:covers q:StockA ; q:maintains q:RSTR_JY, q:RSTR_TS .
+q:ExampleCo a q:Company ; rdfs:label "示例制造公司（虚构）" ; q:inIndustry q:Manufacturing .
+q:StockA a q:Security ; rdfs:label "示例 A 股 SEC-A" ;
+    q:issuedBy q:ExampleCo ; q:memberOf q:BroadIndex .
+q:Manufacturing a q:Industry ; rdfs:label "示例制造业" .
+q:BroadIndex a q:EquityIndex ; rdfs:label "示例宽基指数" .
+q:Dividend5 a q:DividendEvent ; rdfs:label "第 6 月现金分红" ;
+    q:forSecurity q:StockA ; q:about q:ExampleCo ; q:value "5.0"^^xsd:decimal .
+q:PriceV1 a q:PriceVersion ; q:forSecurity q:StockA ;
+    q:lastPrice "117.926854"^^xsd:decimal ;
+    q:knowledgeTime "2025-06-03T16:00:00+08:00"^^xsd:dateTime .
+q:PriceV2 a q:PriceVersion ; q:forSecurity q:StockA ;
+    q:lastPrice "119.0"^^xsd:decimal ;
+    q:knowledgeTime "2025-06-04T10:00:00+08:00"^^xsd:dateTime .
+
+# 投资对象与因子研究共用同一 StockA、公司和指数。
+q:FundA a q:Fund ; rdfs:label "示例指数基金" ; q:tracks q:BroadIndex ; q:holds q:StockA .
+q:PortfolioA a q:Portfolio ; rdfs:label "示例研究组合" ;
+    q:holds q:StockA ; q:benchmarkedTo q:BroadIndex .
+q:ProductA a q:Product ; rdfs:label "示例制造产品" .
+q:ExampleCo q:sells q:ProductA .
+q:ProductUpdate a q:Event ; rdfs:label "示例制造公司产品更新公告（模拟）" ;
+    q:about q:ExampleCo ; q:mentions q:ProductA ; q:forSecurity q:StockA .

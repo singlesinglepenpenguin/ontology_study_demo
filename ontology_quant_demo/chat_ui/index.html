@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OntoPilot · 因子研究助手</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip-link" href="#message">跳到提问</a>
+<aside>
+  <a class="brand" href="/">O<span>OntoPilot<small>因子研究助手</small></span></a>
+  <button id="new-chat" class="new-chat">＋ 新建研究对话</button>
+  <p class="side-label">研究历史</p><div id="history"></div>
+  <div class="side-foot"><span class="dot"></span> 本地研究<small>聚源 JY · 真实行情</small></div>
+</aside>
+<main>
+  <header>
+    <div><b id="page-title">开始研究</b><span id="model-status">正在连接…</span></div>
+    <nav aria-label="研究导航">
+      <button data-view="chat" class="active" aria-current="page">开始研究</button>
+      <button data-view="ontology">怎么算</button>
+      <button data-view="data">查数据</button>
+    </nav>
+  </header>
+  <section id="chat-view" class="view">
+    <div id="conversation">
+      <div id="welcome">
+        <p class="eyebrow">《投研本体入门》· 第 8 站配套实验</p>
+        <h1>同样是“算动量”，<br>先把含义和规则说清楚。</h1>
+        <p class="intro">用“过去涨得多，后来是否继续涨”这个问题，演示正文里的分工：本体写明定义，程序检查规则并计算，Agent 选择工具和填参数。</p>
+        <div class="quick-grid">
+          <a href="/cases/unlock" class="panel" style="color:inherit;text-decoration:none"><b>解禁就意味着卖出吗？ →</b><p>第 6 站真实案例 · 查公告、算占比、试一次规则拦截</p></a>
+          <button class="wide primary-start" data-question="用真实聚源数据，按默认配方构建60交易日、跳过最近5日的动量因子，完成2023—2025年分组回测。先读取规范并校验，再运行。用通俗中文简要解释高分组是否跑赢同池基准，给出报告入口。">
+            <b>按定义运行一次 <span aria-hidden="true">→</span></b>
+            <small>看过去 60 个交易日，跳过最近 5 日 · 回测 2023—2025 年</small>
+          </button>
+          <button data-view="ontology"><b>先看看怎么算</b><small>用什么数据，遵守哪些规则</small></button>
+          <details class="rule-example">
+            <summary id="check-rule"><b>什么样的参数不能算？</b><small>展开看一个简单例子</small></summary>
+            <div id="rule-check">
+              <p><b>跳过天数必须少于观察天数。</b></p>
+              <p>观察 60 天，却跳过 60 天：没有可用区间，不能算。</p>
+              <p>观察 60 天，跳过最近 5 天：保留了计算区间，可以算。</p>
+              <p class="scope-note">这里是规则说明。每次实际回测前，程序都会检查这条规则。</p>
+            </div>
+          </details>
+        </div>
+        <p class="dataset-note">聚源 JY · 固定 12 只 A 股 · 2022—2025 年日行情<br>重点看用对口径、拒绝错误、追查依据；不证明策略有效。</p>
+      </div>
+    </div>
+    <div class="compose-wrap">
+      <div id="live-status" role="status" aria-live="polite"></div>
+      <form id="composer">
+        <textarea id="message" name="message" rows="2" placeholder="例如：把观察窗口改成 20 天，再回测一次…" aria-label="研究问题" autocomplete="off"></textarea>
+        <div><span>可调整窗口、分组和回测日期</span><button id="send" type="submit">发送 ↑</button></div>
+      </form>
+      <p class="footnote">读取真实数据，在本地计算；不修改源数据库，不下单。</p>
+    </div>
+  </section>
+  <section id="ontology-view" class="view hidden">
+    <div class="page-body">
+      <h1>先定规则，再看结果。</h1>
+      <p>这里的“本体”就是一份可执行的研究约定：定义因子、指定数据、约束计算。AI 可以填参数，程序负责检查规则和计算。</p>
+      <h2>动量回测，分三步</h2>
+      <div id="real-contract" class="panel"></div>
+      <details class="reference-details"><summary>工具目录与旧版模拟教学示例</summary>
+        <p>下面的 RSTR 使用模拟数据，与首页的真实聚源回测分开。</p>
+        <h2>旧 RSTR 模拟目录</h2>
+        <div class="panel graph-panel"><svg id="catalog-graph" viewBox="0 0 1000 410" aria-label="旧 RSTR 模拟方法与数据目录"></svg><div id="node-detail"></div></div>
+        <h2>旧示例计算口径</h2><div id="config-table" class="panel"></div>
+        <h2>AI 可调用的工具</h2><div id="tool-catalog" class="tool-grid"></div>
+      </details>
+    </div>
+  </section>
+  <section id="data-view" class="view hidden">
+    <div class="page-body">
+      <h1>核对回测用到的行情。</h1>
+      <p>默认查看真实聚源日行情，可按证券代码筛选。本页只读本地已下载的数据。</p>
+      <div class="data-controls">
+        <label>数据表<select id="data-table" name="data-table">
+          <optgroup label="真实 JY 数据"><option value="jy_prices">不复权日行情</option><option value="jy_adjusted">后复权日行情</option><option value="jy_suspend">停牌状态</option></optgroup>
+          <optgroup label="旧 RSTR 模拟数据"><option value="factor_value">因子值 factor_value</option><option value="market_price">行情 market_price</option><option value="corporate_event">事件 corporate_event</option><option value="implementation_config">共用配置 implementation_config</option><option value="universe_member">股票池 universe_member</option><option value="research_run">研究记录 research_run</option></optgroup>
+        </select></label>
+        <label>证券代码<input id="stock-filter" name="security" placeholder="例如 000001…" autocomplete="off" spellcheck="false"></label>
+        <button id="load-data">查询</button>
+      </div>
+      <p id="data-meta" role="status" aria-live="polite"></p><div id="data-grid" class="panel"></div>
+      <div class="pager"><button id="prev-page">上一页</button><button id="next-page">下一页</button></div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

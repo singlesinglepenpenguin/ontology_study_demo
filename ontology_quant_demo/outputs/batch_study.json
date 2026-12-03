@@ -1,0 +1,272 @@
+{
+  "request": {
+    "factor": "RSTR",
+    "pool": "ResearchPool",
+    "start": "2020-06-30",
+    "end": "2025-05-31",
+    "implementations": [
+      "RSTR_JY",
+      "RSTR_TS"
+    ],
+    "configurations": [
+      {
+        "impl": "RSTR_JY",
+        "config_id": "C1",
+        "adjustment": "RatioAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      },
+      {
+        "impl": "RSTR_TS",
+        "config_id": "C1",
+        "adjustment": "DiffAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      }
+    ],
+    "input_snapshot_id": "M1",
+    "as_of": "2025-06-03 17:00:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "counts": {
+    "universe_member": 240,
+    "market_price": 17280,
+    "corporate_event": 1435,
+    "implementation_config": 2,
+    "factor_value": 28800,
+    "research_run": 1
+  },
+  "configs": [
+    {
+      "impl": "RSTR_JY",
+      "config_id": "C1",
+      "adjustment": "RatioAdj",
+      "function_version": "simple_momentum_v1",
+      "window_intervals": 12
+    },
+    {
+      "impl": "RSTR_TS",
+      "config_id": "C1",
+      "adjustment": "DiffAdj",
+      "function_version": "simple_momentum_v1",
+      "window_intervals": 12
+    }
+  ],
+  "tables": {
+    "ResearchPool": "batch_study.universe_member",
+    "MonthlyPrices": "batch_study.market_price",
+    "CorporateEvents": "batch_study.corporate_event",
+    "BatchFactorValues": "batch_study.factor_value"
+  },
+  "summary": [
+    {
+      "impl": "RSTR_JY",
+      "observations": 14400,
+      "securities": 240,
+      "months": 60,
+      "mean_value": 0.06943782201671854,
+      "min_value": -0.01919354484216429,
+      "max_value": 0.23646896357284541
+    },
+    {
+      "impl": "RSTR_TS",
+      "observations": 14400,
+      "securities": 240,
+      "months": 60,
+      "mean_value": 0.06981425254085126,
+      "min_value": -0.0190533967571217,
+      "max_value": 0.24133530526315794
+    }
+  ],
+  "comparison": {
+    "compared_pairs": 14400,
+    "mean_absolute_difference_pp": 0.03875055346069305,
+    "max_absolute_difference_pp": 0.7005511710636014
+  },
+  "top_differences": [
+    {
+      "security_id": "StockA",
+      "observation_date": "2024-11-30",
+      "ratio_value": 0.16034132845084814,
+      "diff_value": 0.16734684016148416,
+      "difference_pp": -0.7005511710636014
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2024-12-31",
+      "ratio_value": 0.19386447148811525,
+      "diff_value": 0.200596349807024,
+      "difference_pp": -0.6731878318908757
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2025-01-31",
+      "ratio_value": 0.21436134632083848,
+      "diff_value": 0.22075557006043178,
+      "difference_pp": -0.6394223739593308
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2025-02-28",
+      "ratio_value": 0.21565771907339504,
+      "diff_value": 0.2216384339204016,
+      "difference_pp": -0.5980714847006574
+    },
+    {
+      "security_id": "StockA",
+      "observation_date": "2025-03-31",
+      "ratio_value": 0.20942325799286632,
+      "diff_value": 0.21498897094613567,
+      "difference_pp": -0.5565712953269353
+    }
+  ],
+  "evidence": {
+    "tool": "inspect_stock_window",
+    "security_id": "StockA",
+    "observation_date": "2025-05-31",
+    "snapshot_id": "M1",
+    "prices": [
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-05-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 100,
+        "known_at": "2024-06-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-06-30",
+        "input_snapshot_id": "M1",
+        "raw_close": 103.682942,
+        "known_at": "2024-07-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-07-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 105.818595,
+        "known_at": "2024-08-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-08-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 106.28224,
+        "known_at": "2024-09-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-09-30",
+        "input_snapshot_id": "M1",
+        "raw_close": 106.486395,
+        "known_at": "2024-10-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-10-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 108.082151,
+        "known_at": "2024-11-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-11-30",
+        "input_snapshot_id": "M1",
+        "raw_close": 106.441169,
+        "known_at": "2024-12-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2024-12-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 110.313973,
+        "known_at": "2025-01-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-01-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 112.978716,
+        "known_at": "2025-02-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-02-28",
+        "input_snapshot_id": "M1",
+        "raw_close": 113.824237,
+        "known_at": "2025-03-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-03-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 113.911958,
+        "known_at": "2025-04-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-04-30",
+        "input_snapshot_id": "M1",
+        "raw_close": 115.00002,
+        "known_at": "2025-05-01 09:00:00"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-05-31",
+        "input_snapshot_id": "M1",
+        "raw_close": 117.926854,
+        "known_at": "2025-06-01 09:00:00"
+      }
+    ],
+    "events": [
+      {
+        "event_id": "DIV-StockA-2024-11-30",
+        "security_id": "StockA",
+        "event_type": "cash_dividend",
+        "effective_date": "2024-11-30",
+        "amount_per_share": 5,
+        "input_snapshot_id": "M1",
+        "known_at": "2024-11-28 12:00:00"
+      }
+    ],
+    "values": [
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-05-31",
+        "impl": "RSTR_JY",
+        "config_id": "C1",
+        "input_snapshot_id": "M1",
+        "value": 0.23646896357284541,
+        "run_id": "BATCH-001"
+      },
+      {
+        "security_id": "StockA",
+        "observation_date": "2025-05-31",
+        "impl": "RSTR_TS",
+        "config_id": "C1",
+        "input_snapshot_id": "M1",
+        "value": 0.24133530526315794,
+        "run_id": "BATCH-001"
+      }
+    ],
+    "configs": [
+      {
+        "impl": "RSTR_JY",
+        "config_id": "C1",
+        "adjustment": "RatioAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      },
+      {
+        "impl": "RSTR_TS",
+        "config_id": "C1",
+        "adjustment": "DiffAdj",
+        "function_version": "simple_momentum_v1",
+        "window_intervals": 12
+      }
+    ],
+    "explanation": "分红记录说明需要复权；复权配置解释两套数值的差异，不构成事件对市场价格的因果判断。"
+  },
+  "response_bytes": 1956,
+  "semantics": "按运行时可知的 M1 快照重算历史月份，不宣称逐月重放当时信息集的历史回测。"
+}

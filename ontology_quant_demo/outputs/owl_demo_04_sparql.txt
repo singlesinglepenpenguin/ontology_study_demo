@@ -1,0 +1,51 @@
+SPARQL：查询推理后的因子元数据和人工标注的 mock 文档；没有调用大模型。
+
+不可直接回测（明确非 PIT，或 SHACL 未通过）：
+BTOP_TEAM_X
+BTOP_TS_LATEST
+RSTR_LEGACY
+
+RSTR_JY / RSTR_TS 配置差异：
+adjustment | RatioAdj | DiffAdj
+vendor | JY | TS
+
+风格大类的数据血缘：
+Momentum | RSTR_JY
+Momentum | RSTR_LEGACY
+Momentum | RSTR_TS
+Value | BTOP_JY_PIT
+Value | BTOP_TEAM_X
+Value | BTOP_TS_LATEST
+
+同一描述子的实现数量：
+BTOP | 3
+RSTR | 3
+
+10 份文档按已确认的同一事件归并（保留文档来源）：
+E-A-PROFIT | 4
+E-A-REVENUE | 3
+E-B-REVENUE | 3
+
+每个事件对应的券商来源：
+E-A-PROFIT | BrokerA
+E-A-PROFIT | BrokerB
+E-A-PROFIT | BrokerC
+E-A-REVENUE | BrokerA
+E-A-REVENUE | BrokerB
+E-A-REVENUE | BrokerC
+E-B-REVENUE | BrokerA
+E-B-REVENUE | BrokerB
+E-B-REVENUE | BrokerC
+
+同公司、指标、期间、单位（均为亿元）的不一致数值：
+CO-A | profit | 2025A | 2.0 | 2.8
+
+按我方首次可知时间确定首发（本样本不代表预测能力）：
+E-A-PROFIT | BrokerA | 2025-06-02T09:10:00+08:00
+E-A-REVENUE | BrokerC | 2025-06-02T08:00:00+08:00
+E-B-REVENUE | BrokerB | 2025-06-02T09:00:00+08:00
+
+lead_ratio = 首次覆盖事件数 / 该券商覆盖事件数（并列首发均计入）：
+BrokerA | 3 | 1 | 0.3333333333333333333333333333
+BrokerB | 3 | 1 | 0.3333333333333333333333333333
+BrokerC | 3 | 1 | 0.3333333333333333333333333333

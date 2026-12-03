@@ -1,0 +1,7 @@
+@prefix q: <https://example.org/quant#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+q:FS-603690-2024A a q:FinancialStatement ; q:hasVersion q:V1, q:V2 .
+q:RESTATEMENT-603690 a q:RestatementEvent ; q:changes q:V2 .
+q:V1 a q:StatementVersion ; q:value "23597485.84"^^xsd:decimal ; q:knowledgeTime "2025-04-29T23:59:59+08:00"^^xsd:dateTime .
+q:V2 a q:StatementVersion ; q:value "-135727745.57"^^xsd:decimal ; q:knowledgeTime "2026-04-30T23:59:59+08:00"^^xsd:dateTime .
+q:V2 q:supersedes q:V1 .

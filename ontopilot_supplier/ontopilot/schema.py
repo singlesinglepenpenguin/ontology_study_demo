@@ -48,6 +48,16 @@ class SchemaRegistry:
     def __init__(self, schema_path: str):
         with open(schema_path, encoding="utf-8") as f:
             raw = yaml.safe_load(f)
+        self._load(raw)
+
+    @classmethod
+    def from_mapping(cls, raw: dict) -> "SchemaRegistry":
+        """Use the same registry for domains whose schema comes from RDF."""
+        instance = cls.__new__(cls)
+        instance._load(raw)
+        return instance
+
+    def _load(self, raw: dict) -> None:
         self._object_types = self._parse_object_types(raw.get("object_types", {}))
         self._actions = self._parse_actions(raw.get("actions", {}))
         self._functions = self._parse_functions(raw.get("functions", {}))
